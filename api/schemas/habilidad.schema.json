@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Habilidad",
+  "type": "object",
+  "properties": {
+    "tipo": {"type": "string", "enum": ["lenguaje", "tecnologia"]},
+    "id_item_catalogo": {"type": "integer", "minimum": 1},
+    "nivel": {"type": "string", "enum": ["basico", "intermedio", "avanzado"]}
+  },
+  "required": [ "tipo", "id_item_catalogo", "nivel"],
+  "additionalProperties": false
+}
