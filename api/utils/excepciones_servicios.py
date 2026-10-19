@@ -14,9 +14,9 @@ class ConfiguracionAPIProfesorError(APIProfesorError):
 
 
 class ClaveInvalidaError(APIProfesorError):
-    """401: la clave es inválida o no se envió."""
+    """401: la Grupo-Access-Key no es válida o no se envió."""
     def __init__(self):
-        super().__init__("Clave inválida o ausente", 401)
+        super().__init__("Grupo-Access-Key inválida o ausente", 401)
 
 
 class RecursoNoEncontradoError(APIProfesorError):
@@ -28,7 +28,7 @@ class RecursoNoEncontradoError(APIProfesorError):
 class LimiteExcedidoError(APIProfesorError):
     """429: se superó el límite de 60 solicitudes por minuto."""
     def __init__(self):
-        super().__init__("Se superó el límite de 60 solicitudes por minuto", 429)
+        super().__init__("Límite de solicitudes excedido, intente nuevamente en unos segundos", 429)
 
 
 class APIProfesorNoDisponibleError(APIProfesorError):
