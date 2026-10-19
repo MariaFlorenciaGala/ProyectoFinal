@@ -1,0 +1,53 @@
+# api/utils/decoradores.py
+import os
+import jwt
+from functools import wraps
+from flask import request
+
+from api.utils.excepciones_request import (
+    CuerpoInvalidoError, 
+    DatosNoValidosError,
+    TokenAusenteError, 
+    TokenVencidoError, 
+    TokenInvalidoError
+)
+
+def validar_json(modelo_validar):
+    def decorador(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            datos = request.get_json(silent=True)
+
+            if datos is None:
+                raise CuerpoInvalidoError()
+
+            es_valido, error = modelo_validar(datos)
+            if not es_valido:
+                raise DatosNoValidosError(error)
+
+            return func(*args, datos=datos, **kwargs)
+        return wrapper
+    return decorador
+
+def token_requerido(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        encabezado = request.headers.get("Authorization", "")
+        if not encabezado.startswith("Bearer "):
+            raise TokenAusenteError()
+        
+        token = encabezado.split(" ", 1)[1].strip()
+        secreto = os.getenv("JWT_SECRET")
+        if not secreto:
+            raise RuntimeError("Falta JWT_SECRET en el .env")
+        
+        try:
+            payload = jwt.decode(token, secreto, algorithms=["HS256"])
+            usuario_id = int(payload["sub"])
+        except jwt.ExpiredSignatureError:
+            raise TokenVencidoError()
+        except (jwt.InvalidTokenError, KeyError, ValueError):
+            raise TokenInvalidoError()
+        
+        return func(*args, usuario_id=usuario_id, **kwargs)
+    return wrapper
