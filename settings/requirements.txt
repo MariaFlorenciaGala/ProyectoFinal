@@ -1,0 +1,7 @@
+Flask
+Flask-Cors
+mysql-connector-python
+PyJWT
+jsonschema
+python-dotenv
+requests
