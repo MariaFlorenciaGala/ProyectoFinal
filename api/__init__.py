@@ -3,20 +3,20 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 
-# 1. Leer el archivo .env
+# Leer el archivo .env
 load_dotenv()
 
-# 2. Configurar el log
+# Configurar el log
 logging.basicConfig(filename="api.log", level=logging.INFO)
 
-# 3. Crear la instancia de Flask
+# Crear la instancia de Flask
 app = Flask(__name__)
 app.json.ensure_ascii = False
 
-# 4. Activar CORS para que el frontend pueda llamar a la API
+# Activar CORS para que el frontend pueda llamar a la API
 CORS(app)
 
-# 5. Hacer que los errores 404 y 500 respondan en JSON
+# Hacer que los errores 404 y 500 respondan en JSON
 @app.errorhandler(404)
 def no_encontrado(e):
     return jsonify({"error": "Recurso no encontrado"}), 404
@@ -51,6 +51,4 @@ def test():
 # ==========================================
 # MANEJADORES DE ERRORES GLOBALES
 # ==========================================
-# Importamos el archivo de manejadores para que Flask atrape las excepciones 
-# personalizadas (como IdInexistenteError) y devuelva el JSON correcto.
 import api.manejadores

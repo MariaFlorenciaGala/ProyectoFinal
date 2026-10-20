@@ -5,14 +5,14 @@ catalogos_bp = Blueprint('catalogos', __name__)
 
 @catalogos_bp.route('/lenguajes', methods=['GET', 'POST', 'PUT', 'DELETE'])
 def gestionar_lenguajes():
-    # Rechazar explícitamente cualquier método que no sea GET con 405
+    # Rechazar cualquier método que no sea GET con 405
     if request.method != 'GET':
         return jsonify({"error": "Método no permitido. El catálogo de lenguajes es de solo lectura."}), 405
         
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    # Soporte para filtrado por nombre (búsqueda parcial)
+    # búsqueda parcial
     # esta variable guarda lo que viene después de GET /lenguajes?nombre=
     nombre_filtro = request.args.get('nombre')
 
@@ -35,18 +35,18 @@ def gestionar_lenguajes():
 
 @catalogos_bp.route('/tecnologias', methods=['GET', 'POST', 'PUT', 'DELETE'])
 def gestionar_tecnologias():
-    # Rechazar explícitamente cualquier método que no sea GET con 405
+    # Rechazar cualquier método que no sea GET con 405
     if request.method != 'GET':
         return jsonify({"error": "Método no permitido. El catálogo de tecnologías es de solo lectura."}), 405
         
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
     
-    # Soporte para filtrado por nombre (búsqueda parcial)
+    # búsqueda parcial
     # esta variable guarda lo que viene después de GET /tecnologias?nombre=
     nombre_filtro = request.args.get('nombre')
 
-    # si se hizo una búsqueda parcial, se devulve lo que coincida con esa búsqueda 
+    # si se hizo una búsqueda parcial, se devuelve lo que coincida con esa búsqueda 
     if nombre_filtro:
         cursor.execute(
             "SELECT id, nombre, categoria FROM tecnologias WHERE nombre LIKE %s", 
