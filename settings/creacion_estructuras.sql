@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS habilidades_lenguajes (
     nivel ENUM('basico', 'intermedio', 'avanzado') NOT NULL,
     PRIMARY KEY (id_usuario, id_lenguaje),
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_lenguaje) REFERENCES lenguajes(id) ON DELETE CASCADE
+    FOREIGN KEY (id_lenguaje) REFERENCES lenguajes(id)
 );
 
 -- Habilidades de tipo Tecnología
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS habilidades_tecnologias (
     nivel ENUM('basico', 'intermedio', 'avanzado') NOT NULL,
     PRIMARY KEY (id_usuario, id_tecnologia),
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_tecnologia) REFERENCES tecnologias(id) ON DELETE CASCADE
+    FOREIGN KEY (id_tecnologia) REFERENCES tecnologias(id)
 );
 
 -- ==========================================
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS proyecto_lenguajes (
     id_lenguaje INT NOT NULL,
     PRIMARY KEY (id_proyecto, id_lenguaje),
     FOREIGN KEY (id_proyecto) REFERENCES proyectos(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_lenguaje) REFERENCES lenguajes(id) ON DELETE CASCADE
+    FOREIGN KEY (id_lenguaje) REFERENCES lenguajes(id)
 );
 
 -- Tecnologías utilizadas en un proyecto
@@ -91,8 +91,8 @@ CREATE TABLE IF NOT EXISTS proyecto_tecnologias (
     id_proyecto INT NOT NULL,
     id_tecnologia INT NOT NULL,
     PRIMARY KEY (id_proyecto, id_tecnologia),
-    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_tecnologia) REFERENCES tecnologias(id) ON DELETE CASCADE
+    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id)ON DELETE CASCADE,
+    FOREIGN KEY (id_tecnologia) REFERENCES tecnologias(id)
 );
 
 -- ==========================================
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS links (
     id_proyecto INT NOT NULL,
     tipo ENUM('repositorio', 'demo', 'documentacion', 'video', 'otro') NOT NULL,
     url VARCHAR(500) NOT NULL,
-    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id) ON DELETE CASCADE
+    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id) ON DELETE CASCADE 
 );
 
 -- Verificación: tienen que aparecer 9 tablas ahora
