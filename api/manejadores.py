@@ -1,6 +1,25 @@
-from api.utils.excepciones_servicios import APIProfesorError
+from flask import jsonify
+from api import app
+from api.utils.excepciones_modelos import (
+    IdInexistenteError, 
+    ColumnaUnicaDuplicadaError, 
+    ColumnaNoNulaError
+)
+# Descomentar cuando esté implementado
+# from api.utils.excepciones_servicios import APIProfesorError
 
-# Adentro de registrar_manejadores(app)
-#    @app.errorhandler(APIProfesorError)
-#    def manejar_api_profesor_error(error):
-#        return jsonify({"message": "El catálogo externo no está disponible. Intente más tarde."}), 503
+@app.errorhandler(IdInexistenteError)
+def manejar_id_inexistente(error):
+    return jsonify({"error": str(error)}), 404
+
+@app.errorhandler(ColumnaUnicaDuplicadaError)
+def manejar_columna_duplicada(error):
+    return jsonify({"error": str(error)}), 400
+
+@app.errorhandler(ColumnaNoNulaError)
+def manejar_columna_no_nula(error):
+    return jsonify({"error": str(error)}), 400
+
+# @app.errorhandler(APIProfesorError)
+# def manejar_api_profesor_error(error):
+#     return jsonify({"error": "El catálogo externo no está disponible. Intente más tarde."}), 503

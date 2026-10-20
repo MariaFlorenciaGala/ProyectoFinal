@@ -1,5 +1,3 @@
-# api/utils/excepciones_servicios.py
-
 class APIProfesorError(Exception):
     """Excepción base para errores al comunicarse con la API del profesor."""
     def __init__(self, mensaje, status_externo=None):
