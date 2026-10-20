@@ -1,6 +1,6 @@
 -- Usuario en localhost --
 -- Crear un nuevo usuario con una contraseña segura
-CREATE USER 'user_api_portfolio'@'localhost' IDENTIFIED BY 'COLOCAR_CLAVE';
+CREATE USER 'user_api_portfolio'@'localhost' IDENTIFIED BY 'TheFarmDeveloper2026';
 
 -- Conceder todos los privilegios en la base de datos 
 GRANT ALL PRIVILEGES ON portfolio.* TO 'user_api_portfolio'@'localhost' WITH GRANT OPTION;

@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL
+    password VARCHAR(255) NOT NULL
 );
 
 -- Catálogo: copia local de la API del profesor
@@ -59,15 +59,13 @@ CREATE TABLE IF NOT EXISTS proyectos (
     id_usuario INT NOT NULL,
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NOT NULL,
-    etapa ENUM (
-        "planificacion",
-        "en_desarrollo",
-        "en_pausa",
-        "testing",
-        "produccion",
-        "mantenimiento",
-        "finalizado"
-     ) NOT NULL,
+    etapa ENUM('planificacion',
+        'en_desarrollo',
+        'en_pausa',
+        'testing',
+        'produccion',
+        'mantenimiento',
+        'finalizado') NOT NULL,
     fecha_creacion DATE NOT NULL,
     fecha_fin DATE NULL,
     fecha_limite DATE NULL,
