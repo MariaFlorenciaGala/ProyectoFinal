@@ -52,3 +52,4 @@ def test():
 # MANEJADORES DE ERRORES GLOBALES
 # ==========================================
 import api.manejadores
+import api.routes.autenticacion
