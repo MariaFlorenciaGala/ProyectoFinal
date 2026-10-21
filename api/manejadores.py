@@ -5,6 +5,8 @@ from api.utils.excepciones_modelos import (
     ColumnaUnicaDuplicadaError, 
     ColumnaNoNulaError
 )
+from api.utils.excepciones_request import RequestError, AutenticacionError
+
 # Descomentar cuando esté implementado
 # from api.utils.excepciones_servicios import APIProfesorError
 
@@ -23,3 +25,15 @@ def manejar_columna_no_nula(error):
 # @app.errorhandler(APIProfesorError)
 # def manejar_api_profesor_error(error):
 #     return jsonify({"error": "El catálogo externo no está disponible. Intente más tarde."}), 503
+
+# Agrego errores de autenticación  
+
+# token ausente/vencido/inválido y credenciales malas
+@app.errorhandler(AutenticacionError)      
+def manejar_autenticacion(error):
+    return jsonify({"error": str(error)}), 401
+
+# JSON inválido o que no cumple el schema
+@app.errorhandler(RequestError)            
+def manejar_request(error):
+    return jsonify({"error": str(error)}), 400
