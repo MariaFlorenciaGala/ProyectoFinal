@@ -1,10 +1,18 @@
+import os
+import jwt
+from datetime import datetime, timedelta, timezone
 from flask import Blueprint, request, jsonify
 from werkzeug.security import generate_password_hash
-from api.db.db_config import get_db_connection
 
-# Creamos el Blueprint
+from api.db.db_config import get_db_connection
+from api.models.usuario.usuario import Usuario
+from api.utils.decoradores import validar_json
+
+# Creamos el Blueprint (se registra en __init__.py con url_prefix='/auth')
 auth_bp = Blueprint('auth', __name__)
 
+
+# ---------- Registro (Anto) ----------
 @auth_bp.route('/registro', methods=['POST'])
 def registrar_usuario():
     
@@ -54,3 +62,19 @@ def registrar_usuario():
         cursor.close()
         conn.close()
         return jsonify({"error": "Error interno al registrar el usuario"}), 500
+
+
+# ---------- Login (Flor) ----------
+@auth_bp.route('/login', methods=['POST'])          # URL final: /auth/login
+@validar_json(Usuario.validar_login)
+def login(datos):
+    usuario = Usuario.verificar_credenciales(datos["email"], datos["password"])
+    # El estándar de JWT dice que sub tiene que ser texto. Por eso token_requerido
+    # hace int(payload["sub"]) al leerlo: es el camino inverso.
+    token = jwt.encode(
+        {"sub": str(usuario._id),
+         "exp": datetime.now(timezone.utc) + timedelta(hours=2)},
+        os.getenv("JWT_SECRET"),
+        algorithm="HS256",
+    )
+    return jsonify({"token": token, "usuario": usuario.to_json()}), 200

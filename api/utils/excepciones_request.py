@@ -21,7 +21,7 @@ class DatosNoValidosError(RequestError):
 # ---------- Autenticación (todos responden 401) ----------
 
 class AutenticacionError(Exception):
-    """Excepción base para errores de autenticación con token JWT."""
+    """Excepción base para errores de autenticación (login y token JWT)."""
     pass
 
 
@@ -35,9 +35,15 @@ class TokenVencidoError(AutenticacionError):
     """El token es válido pero ya expiró."""
     def __init__(self):
         super().__init__("El token expiró, iniciá sesión nuevamente")
-
+        
 
 class TokenInvalidoError(AutenticacionError):
     """El token está mal formado o la firma no coincide."""
     def __init__(self):
         super().__init__("Token inválido")
+        
+        
+class CredencialesInvalidasError(AutenticacionError):
+    """El email no existe o la contraseña no coincide."""
+    def __init__(self):
+        super().__init__("Email o contraseña incorrectos")        
