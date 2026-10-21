@@ -5,6 +5,8 @@ venv/
 # Variables de entorno y credenciales
 .env
 
+api.log
+
 # Archivos compilados temporales de Python
 __pycache__/
 *.pyc
