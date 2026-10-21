@@ -10,7 +10,11 @@ def registrar_usuario():
     
     datos = request.get_json()
     
-    # Validación rápida temporal (hasta que conectemos el jsonschema)
+    # Validación TEMPORAL (hasta que conectemos el jsonschema)
+    # Esta validación manual con el INSERT directo con SQL se van a reemplazar 
+    # cuando el modelo 'Usuario' esté terminado. 
+    # La idea es que la ruta solo llame a Usuario.post_usuarios(datos) 
+    # y que la validación se haga heredando de ModeloBase con jsonschema, después la actualizamos
     if not datos or 'nombre' not in datos or 'email' not in datos or 'password' not in datos:
         return jsonify({"error": "Faltan datos obligatorios"}), 400
 
@@ -46,7 +50,6 @@ def registrar_usuario():
         return jsonify({"mensaje": "Usuario registrado con éxito"}), 201
 
     except Exception as e:
-        print(f"💥 ERROR REAL EN MYSQL: {e}")
         # Si algo explota, también cerramos explícitamente antes de devolver el error
         cursor.close()
         conn.close()
