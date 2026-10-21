@@ -8,3 +8,7 @@ venv/
 # Archivos compilados temporales de Python
 __pycache__/
 *.pyc
+
+# Archivos de registro (logs)
+*.log
+api.log
