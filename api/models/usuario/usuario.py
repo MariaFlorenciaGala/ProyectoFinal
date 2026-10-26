@@ -55,6 +55,17 @@ class Usuario(ModeloBase):
         if fila is None or not check_password_hash(fila["password"], password):
             raise CredencialesInvalidasError()
 
-        return Usuario(fila)           
+        return Usuario(fila)     
+    
+    @classmethod
+    def get_usuarios_publicos(cls):         
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True) 
+        cursor.execute("SELECT id, nombre FROM usuarios ORDER BY nombre")
+        datos = cursor.fetchall()
+        cursor.close()
+        connection.close()
+        return datos
             
-                
+        
+    

@@ -39,14 +39,14 @@ from api.routes.autenticacion import auth_bp
 from api.routes.catalogos import catalogos_bp
 ##from api.routes.habilidades import habilidades_bp
 ##from api.routes.proyectos import proyectos_bp
-##from api.routes.publico import publico_bp
+from api.routes.publico import publico_bp
 
 # Registramos los blueprints en la app
 app.register_blueprint(auth_bp, url_prefix='/auth')
 app.register_blueprint(catalogos_bp)
 ##app.register_blueprint(habilidades_bp)
 ##app.register_blueprint(proyectos_bp)
-##app.register_blueprint(publico_bp)
+app.register_blueprint(publico_bp)
 
 # ==========================================
 # MANEJADORES DE ERRORES GLOBALES
