@@ -63,12 +63,16 @@ a{
     text-decoration: none;    
 }
 
+p{
+    text-align: center;
+}
 a:hover {
   text-decoration: underline ;
   text-decoration-color: var(--acento);
 }
 
 .contenedor{
+    width: 80%;
     max-width: 1100px;
     margin: 0 auto;
     padding: 24px;
@@ -137,7 +141,6 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap:12px;
-    max-width: 400px;
 }
 
 .form label{
@@ -173,4 +176,69 @@ a:hover {
     border-radius: var(--radio);
     padding: 20px;
     box-shadow: var(--sombra);
+}
+
+/* ---------- Pie de página ---------- */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.pie {
+    background: var(--superficie);
+    border-top: 1px solid var(--borde);
+    padding: 28px 24px;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* Logo a la izquierda, textos a la derecha, todo centrado */
+.pie__contenido {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.pie__logo {
+    width: 64px;
+    height: 64px;
+}
+
+/* La línea vertical de color que separa el logo del texto */
+.pie__texto {
+    padding-left: 20px;
+    border-left: 2px solid var(--acento);
+}
+
+.pie__texto p {
+    margin: 0;
+}
+
+.pie__titulo {
+    color: #692030e2;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.pie__corazon {
+    color: var(--error);
+}
+
+/* ---------- Tarjeta con brillo verde ---------- */
+.tarjeta--brillo {
+    --brillo-claro: #6EE7A0;    /* verde claro, arriba a la izquierda */
+    --brillo-oscuro: #1B5E2A;   /* verde oscuro, abajo a la derecha */
+
+    box-shadow:
+        -8px -8px 30px -8px var(--brillo-claro),
+         8px  8px 30px -8px var(--brillo-oscuro);
 }
