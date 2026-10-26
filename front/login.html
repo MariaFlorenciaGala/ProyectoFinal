@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="menu">
+        <a class="menu__logo" href="index.html">DevPortfolio</a>
+        <div class="menu__links">
+            <a href="index.html">Inicio</a>
+            <a href="login.html" aria-current="page">Ingresar</a>
+            <a href="registro.html" class="btn">Registrarse</a>
+        </div>
+    </nav>
+    <main class="contenedor">
+    <section>
+        <div class="tarjeta tarjeta--brillo" style="max-width: 520px; margin: 20px auto;">
+            <h1>Ingresar</h1>
+            <form class="form" id="form-login" novalidate>
+                <label for="email">Email</label>
+                <input id="email" type="email">            
+                <label for="password">Contraseña</label>
+                <input id="password" type="password">
+                <p class="form__error" id="error"></p>
+                <button type="submit" class="btn">Ingresar</button>
+            </form>
+            <p>¿No tenés cuenta? <a href="registro.html">Registrate</a></p>
+        </div>
+    </section>
+  </main>
+
+<footer class="pie">
+  <div class="pie__contenido">
+    <img class="pie__logo" src="img/logo-upso.png" alt="Logo de la Universidad Provincial del Sudoeste">
+    <div class="pie__texto">
+      <p class="pie__titulo">Proyecto Integrador Final - UPSO 2026</p>
+      <p>Portfolio de proyectos y desarrolladores</p>
+      <p>Hecho con <span class="pie__corazon" aria-label="amor">♥</span> por Antonella Sánchez, M. Florencia Gala y Sergio Yañez</p>
+    </div>
+  </div>
+</footer>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
