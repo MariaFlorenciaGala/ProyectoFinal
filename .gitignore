@@ -1,6 +1,7 @@
 # Entornos virtuales
 .venv/
 venv/
+.vscode
 
 # Variables de entorno y credenciales
 .env
