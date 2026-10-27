@@ -49,5 +49,5 @@ def token_requerido(func):
         except (jwt.InvalidTokenError, KeyError, ValueError):
             raise TokenInvalidoError()
         
-        return func(*args, usuario_id=usuario_id, **kwargs)
+        return func(*args, **kwargs)
     return wrapper
