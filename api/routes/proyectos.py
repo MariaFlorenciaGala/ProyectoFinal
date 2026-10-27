@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from api.models.proyecto.proyecto import Proyecto
 from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.decoradores import token_requerido
 
 proyectos_bp = Blueprint('proyectos', __name__)
 
@@ -23,4 +24,33 @@ def crear_proyecto():
         
     except Exception as e:
         # se captura errores para evitar exposición
+        return jsonify({"error": str(e)}), 500
+
+@proyectos_bp.route('/proyectos', methods=['GET'])
+def mostrar_proyectos_todos():
+    try:
+        proyectos = Proyecto.mostrar_todos()
+        return jsonify(proyectos), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@proyectos_bp.route('/proyectos/<int:id>', methods=['GET'])
+def mostrar_proyecto(id):
+    try:
+        proyecto = Proyecto.mostrar_por_id(id)
+        return jsonify(proyecto), 200
+    except IdInexistenteError as e:
+        raise e  # deriva a manejadores.py (devuelve 404)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@proyectos_bp.route('/proyectos/<int:id>', methods=['DELETE'])
+@token_requerido 
+def eliminar_proyecto(id):
+    try:
+        Proyecto.eliminar(id)
+        return jsonify({"mensaje": "Proyecto eliminado con éxito"}), 200
+    except IdInexistenteError as e:
+        raise e  # Deriva al manejador global (devuelve 404)
+    except Exception as e:
         return jsonify({"error": str(e)}), 500

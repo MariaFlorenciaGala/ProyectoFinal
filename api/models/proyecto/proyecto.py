@@ -3,6 +3,7 @@ from api.db.db_config import get_db_connection
 from api.models.proyecto.proyecto_mapping import COLUMNA_DB
 import json
 from pathlib import Path
+from manejadores import IdInexistenteError
 
 # Cargar schema
 SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
@@ -68,6 +69,52 @@ class Proyecto(ModeloBase):
             connection.rollback()
             raise e
             
+        finally:
+            cursor.close()
+            connection.close()
+
+    @classmethod
+    def mostrar_todos(cls):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute("SELECT * FROM proyectos")
+            return cursor.fetchall()
+        finally:
+            cursor.close()
+            connection.close()
+
+    @classmethod
+    def mostrar_por_id(cls, id_proyecto):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_proyecto,))
+            resultado = cursor.fetchone()
+            
+            if not resultado:
+                raise IdInexistenteError("Proyecto", id_proyecto)
+                
+            return resultado
+        finally:
+            cursor.close()
+            connection.close()
+
+    @classmethod
+    def eliminar(cls, id_proyecto):
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SELECT id FROM proyectos WHERE id = %s", (id_proyecto,))
+            if not cursor.fetchone():
+                raise IdInexistenteError("Proyecto", id_proyecto)
+            
+            cursor.execute("DELETE FROM proyectos WHERE id = %s", (id_proyecto,))
+            connection.commit()
+            
+        except Exception as e:
+            connection.rollback()
+            raise e
         finally:
             cursor.close()
             connection.close()
