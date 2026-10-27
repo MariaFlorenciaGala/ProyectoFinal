@@ -51,6 +51,28 @@ def eliminar_proyecto(id):
         Proyecto.eliminar(id)
         return jsonify({"mensaje": "Proyecto eliminado con éxito"}), 200
     except IdInexistenteError as e:
-        raise e  # Deriva al manejador global (devuelve 404)
+        raise e  # deriva a manejadores.py (devuelve 404)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@proyectos_bp.route('/proyectos/<int:id>', methods=['PUT'])
+@token_requerido 
+def actualizar_proyecto(id):
+    datos = request.get_json()
+    
+    if not datos:
+        return jsonify({"error": "No se proporcionaron datos JSON"}), 400
+
+    # validación contra el schema
+    es_valido, error = Proyecto.validar(datos)
+    if not es_valido:
+        return jsonify({"error": f"Error de validación: {error}"}), 400
+
+    try:
+        proyecto_actualizado = Proyecto.actualizar(id, datos)
+        return jsonify(proyecto_actualizado), 200
+        
+    except IdInexistenteError as e:
+        raise e  # deriva a manejadores.py (devuelve 404)
     except Exception as e:
         return jsonify({"error": str(e)}), 500

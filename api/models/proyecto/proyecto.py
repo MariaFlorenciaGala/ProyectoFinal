@@ -118,3 +118,63 @@ class Proyecto(ModeloBase):
         finally:
             cursor.close()
             connection.close()
+            
+    @classmethod
+    def actualizar(cls, id_proyecto, datos):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        
+        try:
+            cursor.execute("SELECT id FROM proyectos WHERE id = %s", (id_proyecto,))
+            if not cursor.fetchone():
+                raise IdInexistenteError("Proyecto", id_proyecto)
+
+            # actualiza la tabla principal
+            columnas = ['nombre', 'descripcion', 'etapa', 'fecha_fin', 'fecha_limite']
+            valores = [datos.get(col) for col in columnas]
+            valores.append(id_proyecto) # where
+
+            cursor.execute("""
+                UPDATE proyectos 
+                SET nombre = %s, descripcion = %s, etapa = %s, fecha_fin = %s, fecha_limite = %s
+                WHERE id = %s
+            """, valores)
+
+            # actualizar relaciones, se elimina lo que estaba y se pone lo nuevo
+            if "lenguajes" in datos:
+                cursor.execute("DELETE FROM proyecto_lenguajes WHERE id_proyecto = %s", (id_proyecto,))
+                for id_lenguaje in datos["lenguajes"]:
+                    cursor.execute(
+                        "INSERT INTO proyecto_lenguajes (id_proyecto, id_lenguaje) VALUES (%s, %s)",
+                        (id_proyecto, id_lenguaje)
+                    )
+
+            if "tecnologias" in datos:
+                cursor.execute("DELETE FROM proyecto_tecnologias WHERE id_proyecto = %s", (id_proyecto,))
+                for id_tecnologia in datos["tecnologias"]:
+                    cursor.execute(
+                        "INSERT INTO proyecto_tecnologias (id_proyecto, id_tecnologia) VALUES (%s, %s)",
+                        (id_proyecto, id_tecnologia)
+                    )
+
+            if "links" in datos:
+                cursor.execute("DELETE FROM links WHERE id_proyecto = %s", (id_proyecto,))
+                for link in datos["links"]:
+                    cursor.execute(
+                        "INSERT INTO links (id_proyecto, tipo, url) VALUES (%s, %s, %s)",
+                        (id_proyecto, link["tipo"], link["url"])
+                    )
+
+            connection.commit()
+            
+            # devuelve la actualización
+            cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_proyecto,))
+            return cursor.fetchone()
+            
+        except Exception as e:
+            connection.rollback()
+            raise e
+            
+        finally:
+            cursor.close()
+            connection.close()
