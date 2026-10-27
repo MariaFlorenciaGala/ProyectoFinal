@@ -2,6 +2,7 @@
 const token = localStorage.getItem("token");
 const nombre = localStorage.getItem("usuario_nombre");
 const email = localStorage.getItem("usuario_email");
+//const bio = localStorage.getItem("usuario_bio");
 
 //Seguridad para que solo ingrese con token
 if (!token) {
