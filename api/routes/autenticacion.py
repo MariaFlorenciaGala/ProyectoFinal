@@ -38,7 +38,8 @@ def registrar_usuario():
 # ---------- Login (Flor) ----------
 @auth_bp.route('/login', methods=['POST'])          # URL final: /auth/login
 @validar_json(Usuario.validar_login)
-def login(datos):
+def login():
+    datos = request.get_json()
     usuario = Usuario.verificar_credenciales(datos["email"], datos["password"])
     # El estándar de JWT dice que sub tiene que ser texto. Por eso token_requerido
     # hace int(payload["sub"]) al leerlo: es el camino inverso.
