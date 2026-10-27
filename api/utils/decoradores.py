@@ -2,7 +2,7 @@
 import os
 import jwt
 from functools import wraps
-from flask import request
+from flask import request, g
 
 from api.utils.excepciones_request import (
     CuerpoInvalidoError, 
@@ -25,7 +25,7 @@ def validar_json(modelo_validar):
             if not es_valido:
                 raise DatosNoValidosError(error)
 
-            return func(*args, datos=datos, **kwargs)
+            return func(*args, **kwargs)
         return wrapper
     return decorador
 
@@ -43,11 +43,11 @@ def token_requerido(func):
         
         try:
             payload = jwt.decode(token, secreto, algorithms=["HS256"])
-            usuario_id = int(payload["sub"])
+            g.usuario_id = int(payload["sub"])
         except jwt.ExpiredSignatureError:
             raise TokenVencidoError()
         except (jwt.InvalidTokenError, KeyError, ValueError):
             raise TokenInvalidoError()
         
-        return func(*args, usuario_id=usuario_id, **kwargs)
+        return func(*args, **kwargs)
     return wrapper
