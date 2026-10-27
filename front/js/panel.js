@@ -8,6 +8,7 @@ if (!token) {
   location.href = "login.html";
 }
 
+
 // Saludo con nombre
 const saludo = document.getElementById("saludo");
 saludo.textContent = "Hola, " + nombre;
@@ -19,6 +20,9 @@ const verNombre = document.getElementById("ver-nombre");
 const formPerfil = document.getElementById("form-perfil");
 const inputNombre = document.getElementById("nombre");
 const errorPerfil = document.getElementById("error-perfil");
+
+valorNombre.textContent = nombre;
+valorEmail.textContent = email;
 
 // Lápiz: pasar a modo edición
 document.getElementById("btn-editar").addEventListener("click", function () {
@@ -56,12 +60,12 @@ formPerfil.addEventListener("submit", async function (evento) {
 
   try {
     const respuesta = await fetch("http://localhost:5000/usuarios/" + usuarioId, {
-      method: "___",
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + token     // ← la ruta es privada
       },
-      body: JSON.stringify({ nombre: ___ })
+      body: JSON.stringify({ nombre: nuevoNombre })
     });
 
     const datos = await respuesta.json();
@@ -73,8 +77,8 @@ formPerfil.addEventListener("submit", async function (evento) {
 
     // Todo bien: actualizar los 3 lugares
     valorNombre.textContent = nuevoNombre;
-    saludo.textContent = "Hola, " + ___;
-    localStorage.setItem("usuario_nombre", ___);
+    saludo.textContent = "Hola, " + nuevoNombre;
+    localStorage.setItem("usuario_nombre", nuevoNombre);
 
     // Volver al modo lectura
     formPerfil.hidden = true;
