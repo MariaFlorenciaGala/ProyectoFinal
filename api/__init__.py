@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 
+
 # Leer el archivo .env
 load_dotenv()
 
@@ -53,4 +54,4 @@ app.register_blueprint(usuarios_bp)
 # ==========================================
 # MANEJADORES DE ERRORES GLOBALES
 # ==========================================
-import manejadores
+import api.manejadores

@@ -3,7 +3,7 @@ from api.db.db_config import get_db_connection
 from api.models.proyecto.proyecto_mapping import COLUMNA_DB
 import json
 from pathlib import Path
-from manejadores import IdInexistenteError
+from api.utils.excepciones_modelos import IdInexistenteError
 
 # Cargar schema
 SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
