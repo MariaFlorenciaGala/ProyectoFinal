@@ -3,6 +3,7 @@ from api import app
 from api.utils.excepciones_modelos import (
     IdInexistenteError, 
     ColumnaUnicaDuplicadaError, 
+    PermisoDenegadoError,
     ColumnaNoNulaError
 )
 from api.utils.excepciones_request import RequestError, AutenticacionError
@@ -21,6 +22,10 @@ def manejar_columna_duplicada(error):
 @app.errorhandler(ColumnaNoNulaError)
 def manejar_columna_no_nula(error):
     return jsonify({"error": str(error)}), 400
+
+@app.errorhandler(PermisoDenegadoError)
+def manejar_permiso_denegado(error):
+    return jsonify({"error": str(error)}), 403
 
 # @app.errorhandler(APIProfesorError)
 # def manejar_api_profesor_error(error):
