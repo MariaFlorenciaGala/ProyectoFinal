@@ -19,8 +19,6 @@
 
     "fecha_creacion": {"type": "string", "format": "date"},
 
-    "fecha_actualizacion": {"type": "string", "format": "date"},
-
     "fecha_fin": {"type": ["string", "null"], "format": "date"},
 
     "fecha_limite": {"type": ["string", "null"], "format": "date"},
@@ -44,8 +42,7 @@
         "properties": {
           "tipo": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 50
+            "enum": ["repositorio", "demo", "documentacion", "video", "otro"]
           },
           "url": {
             "type": "string",
@@ -58,6 +55,6 @@
     }
   },
 
-  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "fecha_actualizacion"],
+  "required": ["nombre", "descripcion", "etapa", "fecha_creacion"],
   "additionalProperties": false
 }
