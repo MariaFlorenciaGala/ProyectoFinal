@@ -1,0 +1,315 @@
+:root {
+  /* Marca */
+  --primario: #1a8627d5;
+  --primario-oscuro: #2B4E31;
+  --acento: #21a136;
+
+  /* Fondos */
+  --fondo: #F7F6F3;
+  --superficie: #FFFFFF;
+
+  /* Texto */
+  --texto: #1C2430;
+  --texto-suave: #5B6472;
+
+  /* Estados */
+  --error: #B42318;
+  --exito: #1F7A4D;
+
+  /* Formas */
+  --borde: #DDD9D2;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(28, 36, 48, 0.08);
+  
+  /* Funte */
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    font-size: 16px;
+    line-height: 1.6;
+    background-color: var(--fondo);
+    color: var(--texto);
+}
+
+h1,h2,h3{
+    color: var(--primario);
+    line-height: 1.25;
+    margin: 0 0 0.5rem;
+}
+
+h1{
+    font-size: 2rem;
+}
+
+h2{
+    font-size: 1.5rem;
+}
+
+h3{
+    font-size: 1.25rem;
+}
+
+a{
+    color: var(--primario);
+    text-decoration: none;    
+}
+
+p{
+    text-align: center;
+}
+a:hover {
+  text-decoration: underline ;
+  text-decoration-color: var(--acento);
+}
+
+.contenedor{
+    width: 80%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.menu{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+}
+
+.menu__logo{
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #131313;
+    border-left: 4px solid var(--primario);
+    padding-left: 10px;
+}
+
+.menu__links{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu__links a{
+    color: var(--texto-suave);
+    font-weight: 500;
+}
+
+.menu__links a:hover{
+    color:var(--primario);
+}
+
+.btn{
+    display: inline-block;
+    padding: 10px 18px;
+    background: var(--primario);
+    color: var(--superficie);
+    border: none;
+    border-radius: var(--radio);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn:hover{
+    background: var(--primario-oscuro);
+    text-decoration: none;
+}
+.btn:disabled{
+    opacity: 0.6;
+    cursor:not-allowed;
+}
+
+.menu__links .btn,
+.menu__links .btn:hover {
+  color: #fff;
+}
+
+.form{
+    display: flex;
+    flex-direction: column;
+    gap:12px;
+}
+
+.form label{
+    font-weight: 600;
+    color: var(--texto);
+}
+
+.form input,
+.form select,
+.form textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font: inherit;
+    background: var(--superficie);
+}
+
+.form input:focus{
+    outline: none;
+    border-color: var(--primario);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.15);
+}
+
+.form__error{
+    color: var(--error);
+    font-size: 0.9rem;
+    margin: 0;
+}
+/* ---------- Tarjetas ---------- */
+
+.tarjeta{
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 20px;
+    box-shadow: var(--sombra);
+}
+main .tarjeta + .tarjeta {
+    margin-top: 24px;
+}
+/* ---------- Tarjeta con brillo verde ---------- */
+.tarjeta--brillo {
+    --brillo-claro: #6EE7A0;    /* verde claro, arriba a la izquierda */
+    --brillo-oscuro: #1B5E2A;   /* verde oscuro, abajo a la derecha */
+
+    box-shadow:
+        -8px -8px 30px -8px var(--brillo-claro),
+         8px  8px 30px -8px var(--brillo-oscuro);
+}
+
+/* ---------- Pie de página ---------- */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.pie {
+    background: var(--superficie);
+    border-top: 1px solid var(--borde);
+    padding: 28px 24px;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* Logo a la izquierda, textos a la derecha, todo centrado */
+.pie__contenido {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.pie__logo {
+    width: 64px;
+    height: 64px;
+}
+
+/* La línea vertical de color que separa el logo del texto */
+.pie__texto {
+    padding-left: 20px;
+    border-left: 2px solid var(--acento);
+}
+
+.pie__texto p {
+    margin: 0;
+}
+
+.pie__titulo {
+    color: #692030e2;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.pie__corazon {
+    color: var(--error);
+}
+/* ---------- Perfil: datos con botón de editar ---------- */
+.dato {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borde);
+}
+.dato:last-child {
+    border-bottom: none;
+}
+
+.dato__etiqueta {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.dato__valor {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Valor + lápiz, o input + botones, en una fila */
+.dato__fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dato__fila input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font: inherit;
+}
+
+/* Botón redondo con el lápiz */
+.btn-icono {
+    display: inline-flex;
+    padding: 6px;
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    background: var(--superficie);
+    cursor: pointer;
+}
+.btn-icono svg {
+    fill: var(--texto-suave);
+}
+.btn-icono:hover {
+    border-color: var(--primario);
+}
+.btn-icono:hover svg {
+    fill: var(--primario);
+}
+
+/* Botón secundario (Cancelar): sin fondo de color */
+.btn--secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+}
+.btn--secundario:hover {
+    background: var(--fondo);
+}
+
+/* Que hidden siempre oculte, aunque el elemento tenga display: flex */
+[hidden] {
+    display: none !important;
+}

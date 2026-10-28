@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Proyecto",
+  "type": "object",
+  "properties": {
+    "nombre": {"type": "string", "minLength": 3, "maxLength": 150},
+    "descripcion": {"type": "string", "minLength": 10},
+    "etapa": {"type": "string", 
+    "enum": [
+        "planificacion",
+        "en_desarrollo",
+        "en_pausa",
+        "testing",
+        "produccion",
+        "mantenimiento",
+        "finalizado"
+      ]
+    },
+
+    "fecha_creacion": {"type": "string", "format": "date"},
+
+    "fecha_actualizacion": {"type": "string", "format": "date"},
+
+    "fecha_fin": {"type": ["string", "null"], "format": "date"},
+
+    "fecha_limite": {"type": ["string", "null"], "format": "date"},
+
+    "lenguajes_ids": {
+      "type": "array",
+      "items": {"type": "integer","minimum": 1},
+      "uniqueItems": true
+    },
+
+    "tecnologias_ids": {
+      "type": "array",
+      "items": {"type": "integer","minimum": 1},
+      "uniqueItems": true
+    },
+
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["tipo", "url"],
+        "additionalProperties": false
+      }
+    }
+  },
+
+  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "fecha_actualizacion"],
+  "additionalProperties": false
+}
