@@ -33,16 +33,16 @@ class Proyecto(ModeloBase):
             id_nuevo_proyecto = cursor.lastrowid
             
             # Insertar relaciones proyecto_lenguajes
-            if "lenguajes" in datos:
-                for id_lenguaje in datos["lenguajes"]:
+            if "lenguajes_ids" in datos:
+                for id_lenguaje in datos["lenguajes_ids"]:
                     cursor.execute(
                         "INSERT INTO proyecto_lenguajes (id_proyecto, id_lenguaje) VALUES (%s, %s)",
                         (id_nuevo_proyecto, id_lenguaje)
                     )
             
             # Insertar relaciones proyecto_tecnologias
-            if "tecnologias" in datos:
-                for id_tecnologia in datos["tecnologias"]:
+            if "tecnologias_ids" in datos:
+                for id_tecnologia in datos["tecnologias_ids"]:
                     cursor.execute(
                         "INSERT INTO proyecto_tecnologias (id_proyecto, id_tecnologia) VALUES (%s, %s)",
                         (id_nuevo_proyecto, id_tecnologia)
@@ -147,17 +147,17 @@ class Proyecto(ModeloBase):
             """, valores)
 
             # actualizar relaciones, se elimina lo que estaba y se pone lo nuevo
-            if "lenguajes" in datos:
+            if "lenguajes_ids" in datos:
                 cursor.execute("DELETE FROM proyecto_lenguajes WHERE id_proyecto = %s", (id_proyecto,))
-                for id_lenguaje in datos["lenguajes"]:
+                for id_lenguaje in datos["lenguajes_ids"]:
                     cursor.execute(
                         "INSERT INTO proyecto_lenguajes (id_proyecto, id_lenguaje) VALUES (%s, %s)",
                         (id_proyecto, id_lenguaje)
                     )
 
-            if "tecnologias" in datos:
+            if "tecnologias_ids" in datos:
                 cursor.execute("DELETE FROM proyecto_tecnologias WHERE id_proyecto = %s", (id_proyecto,))
-                for id_tecnologia in datos["tecnologias"]:
+                for id_tecnologia in datos["tecnologias_ids"]:
                     cursor.execute(
                         "INSERT INTO proyecto_tecnologias (id_proyecto, id_tecnologia) VALUES (%s, %s)",
                         (id_proyecto, id_tecnologia)
