@@ -169,6 +169,7 @@ a:hover {
     font-size: 0.9rem;
     margin: 0;
 }
+/* ---------- Tarjetas ---------- */
 
 .tarjeta{
     background: var(--superficie);
@@ -176,6 +177,18 @@ a:hover {
     border-radius: var(--radio);
     padding: 20px;
     box-shadow: var(--sombra);
+}
+main .tarjeta + .tarjeta {
+    margin-top: 24px;
+}
+/* ---------- Tarjeta con brillo verde ---------- */
+.tarjeta--brillo {
+    --brillo-claro: #6EE7A0;    /* verde claro, arriba a la izquierda */
+    --brillo-oscuro: #1B5E2A;   /* verde oscuro, abajo a la derecha */
+
+    box-shadow:
+        -8px -8px 30px -8px var(--brillo-claro),
+         8px  8px 30px -8px var(--brillo-oscuro);
 }
 
 /* ---------- Pie de página ---------- */
@@ -232,13 +245,71 @@ main {
 .pie__corazon {
     color: var(--error);
 }
+/* ---------- Perfil: datos con botón de editar ---------- */
+.dato {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borde);
+}
+.dato:last-child {
+    border-bottom: none;
+}
 
-/* ---------- Tarjeta con brillo verde ---------- */
-.tarjeta--brillo {
-    --brillo-claro: #6EE7A0;    /* verde claro, arriba a la izquierda */
-    --brillo-oscuro: #1B5E2A;   /* verde oscuro, abajo a la derecha */
+.dato__etiqueta {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
 
-    box-shadow:
-        -8px -8px 30px -8px var(--brillo-claro),
-         8px  8px 30px -8px var(--brillo-oscuro);
+.dato__valor {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Valor + lápiz, o input + botones, en una fila */
+.dato__fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dato__fila input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font: inherit;
+}
+
+/* Botón redondo con el lápiz */
+.btn-icono {
+    display: inline-flex;
+    padding: 6px;
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    background: var(--superficie);
+    cursor: pointer;
+}
+.btn-icono svg {
+    fill: var(--texto-suave);
+}
+.btn-icono:hover {
+    border-color: var(--primario);
+}
+.btn-icono:hover svg {
+    fill: var(--primario);
+}
+
+/* Botón secundario (Cancelar): sin fondo de color */
+.btn--secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+}
+.btn--secundario:hover {
+    background: var(--fondo);
+}
+
+/* Que hidden siempre oculte, aunque el elemento tenga display: flex */
+[hidden] {
+    display: none !important;
 }
