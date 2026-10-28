@@ -3,7 +3,7 @@ import json
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
 from api.models.habilidad.habilidad_mapping import COLUMNA_DB
-from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.excepciones_modelos import IdInexistenteError, ColumnaUnicaDuplicadaError
 
 #Cargar schema de habilidad
 SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "habilidad.schema.json"
@@ -14,43 +14,35 @@ class Habilidad(ModeloBase):
     schema = HABILIDAD_SCHEMA
     _columna_de = COLUMNA_DB
 
+
+    # POST /habilidades
     @classmethod
     def crear_habilidad(cls, id_usuario, datos):
-
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
         try:
-            #Extraemos los datos del JSON
+            # Extraemos los datos del JSON
             tipo = datos.get("tipo")
             id_item = datos.get("id_item_catalogo")
             nivel = datos.get("nivel")
 
-            # Definimos qué tablas y columnas usar según el tipo
-            if tipo == "lenguaje":
-                tabla_catalogo = "lenguajes"
-                tabla_destino = "habilidades_lenguajes"
-                columna_fk = "id_lenguaje"
-            else:
-                tabla_catalogo = "tecnologias"
-                tabla_destino = "habilidades_tecnologias"
-                columna_fk = "id_tecnologia"
+            # Definimos en qué catálogo buscar para validar que exista
+            tabla_catalogo = "lenguajes" if tipo == "lenguaje" else "tecnologias"
 
-            # 3. Validamos que el ítem exista realmente en el catálogo
+            # Validamos que el ID exista en el catálogo correspondiente
             cursor.execute(f"SELECT id FROM {tabla_catalogo} WHERE id = %s", (id_item,))
             if not cursor.fetchone():
                 raise ValueError(f"El {tipo} con ID {id_item} no existe en el catálogo.")
 
-            # 4. Insertamos la habilidad (o actualizamos si ya existía para evitar un choque de Primary Key)
-            query_insert = f"""
-                INSERT INTO {tabla_destino} (id_usuario, {columna_fk}, nivel)
-                VALUES (%s, %s, %s)
+            # Insertamos en la tabla unificada 'habilidades'
+            query_insert = """
+                INSERT INTO habilidades (id_usuario, tipo, id_item_catalogo, nivel)
+                VALUES (%s, %s, %s, %s)
             """
-            cursor.execute(query_insert, (id_usuario, id_item, nivel))
-            
+            cursor.execute(query_insert, (id_usuario, tipo, id_item, nivel))
             connection.commit()
             
-            # 5. Como no hay un ID autoincremental, devolvemos un diccionario con los datos confirmados
             return {
                 "tipo": tipo,
                 "id_item_catalogo": id_item,
@@ -59,36 +51,90 @@ class Habilidad(ModeloBase):
 
         except Exception as e:
             connection.rollback()
-            # Si el error es de clave primaria duplicada (código 1062 en MySQL)
+            # Error de clave primaria duplicada (código 1062 en MySQL)
             if hasattr(e, 'errno') and e.errno == 1062:
-                raise ValueError(f"Ya tenés registrado este {tipo} en tus habilidades.")
+                raise ColumnaUnicaDuplicadaError(f"Ya tenés registrado este {tipo}.")
             raise e
         finally:
             cursor.close()
             connection.close()
 
-
+    # GET /habilidades
     @classmethod
     def mostrar_habilidades_por_usuario(cls, id_usuario):
-
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
         try:            
-            #Buscamos en la tabla de lenguajes 
-            #y renombramos id_lenguaje como id_item_catalogo para que coincida con el JSON Schema
-            cursor.execute("SELECT 'lenguaje' AS tipo, id_lenguaje AS id_item_catalogo, nivel FROM habilidades_lenguajes WHERE id_usuario = %s", (id_usuario,))             
+            # Al estar unificado, con una sola consulta traemos todo
+            query = """
+                SELECT tipo, id_item_catalogo, nivel 
+                FROM habilidades 
+                WHERE id_usuario = %s
+            """
+            cursor.execute(query, (id_usuario,))            
+            return cursor.fetchall()
+
+        finally:
+            cursor.close()
+            connection.close()
+
+
+    # PUT /habilidades
+    @classmethod
+    def actualizar_nivel(cls, id_usuario, datos):
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        
+        try:
+            tipo = datos.get("tipo")
+            id_item = datos.get("id_item_catalogo")
+            nuevo_nivel = datos.get("nivel")
+
+            # UPDATE filtrando por usuario, tipo e ID
+            query = """
+                UPDATE habilidades 
+                SET nivel = %s 
+                WHERE id_usuario = %s AND tipo = %s AND id_item_catalogo = %s
+            """
+            cursor.execute(query, (nuevo_nivel, id_usuario, tipo, id_item))
             
-            lenguajes_encontrados = cursor.fetchall()
+            # Si rowcount es 0, no se encontró ese registro
+            if cursor.rowcount == 0:
+                raise IdInexistenteError(f"Habilidad tipo {tipo}", id_item)
+                
+            connection.commit()
+            return {"mensaje": "Nivel actualizado correctamente", "nuevo_nivel": nuevo_nivel}
 
-            #ahora lo mismo en la tabla de tecnologías
-            cursor.execute("SELECT 'tecnologia' AS tipo, id_tecnologia AS id_item_catalogo, nivel FROM habilidades_tecnologias WHERE id_usuario = %s", (id_usuario,))
-
-            tecnologias_encontradas = cursor.fetchall()
+        except Exception as e:
+            connection.rollback()
+            raise e
+        finally:
+            cursor.close()
+            connection.close()
+    
+    # DELETE /habilidades
+    @classmethod
+    def eliminar(cls, id_usuario, tipo, id_item):
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        
+        try:
+            # DELETE filtrando por los 3 campos clave
+            query = """
+                DELETE FROM habilidades 
+                WHERE id_usuario = %s AND tipo = %s AND id_item_catalogo = %s
+            """
+            cursor.execute(query, (id_usuario, tipo, id_item))
             
-            #Devolvemos la lista completa de habilidades
-            return lenguajes_encontrados + tecnologias_encontradas
+            if cursor.rowcount == 0:
+                raise IdInexistenteError(f"Habilidad tipo {tipo}", id_item)
+                
+            connection.commit()
 
+        except Exception as e:
+            connection.rollback()
+            raise e
         finally:
             cursor.close()
             connection.close()

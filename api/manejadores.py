@@ -7,8 +7,7 @@ from api.utils.excepciones_modelos import (
 )
 from api.utils.excepciones_request import RequestError, AutenticacionError
 
-# Descomentar cuando esté implementado
-# from api.utils.excepciones_servicios import APIProfesorError
+from api.utils.excepciones_servicios import APIProfesorError
 
 @app.errorhandler(IdInexistenteError)
 def manejar_id_inexistente(error):

@@ -1,3 +1,3 @@
-from api.models.habilidad import Habilidad
+from .habilidad import Habilidad
 
 __all__ = ["Habilidad"]
