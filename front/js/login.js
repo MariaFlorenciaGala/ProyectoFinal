@@ -58,6 +58,9 @@ form.addEventListener("submit",async function (evento) {
     // Todo bien: guardar el token y el id, e ir al panel
     localStorage.setItem("token", datos.token);
     localStorage.setItem("usuario_id", datos.usuario.id);
+    localStorage.setItem("usuario_nombre", datos.usuario.nombre);
+    localStorage.setItem("usuario_email", datos.usuario.email);
+    //localStorage.setItem("usuario_bio", datos.usuario.bio);
     location.href = "panel.html";
 
   } catch (e) {

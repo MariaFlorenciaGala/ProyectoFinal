@@ -3,7 +3,7 @@ from api.db.db_config import get_db_connection
 from api.models.proyecto.proyecto_mapping import COLUMNA_DB
 import json
 from pathlib import Path
-from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
 
 # Cargar schema
 SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
@@ -99,16 +99,25 @@ class Proyecto(ModeloBase):
         finally:
             cursor.close()
             connection.close()
+    
+    # Verifica que el proyecto exista (404) y que sea del usuario logueado (403)
+    @staticmethod
+    def _verificar_dueno(cursor, id_proyecto, usuario_id):
+        cursor.execute("SELECT id_usuario FROM proyectos WHERE id = %s", (id_proyecto,))
+        fila = cursor.fetchone()
 
+        if fila is None:
+            raise IdInexistenteError("Proyecto", id_proyecto)
+
+        if fila["id_usuario"] != usuario_id:
+            raise PermisoDenegadoError("proyecto", id_proyecto)
+        
     @classmethod
-    def eliminar(cls, id_proyecto):
+    def eliminar(cls, id_proyecto, usuario_id):
         connection = get_db_connection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute("SELECT id FROM proyectos WHERE id = %s", (id_proyecto,))
-            if not cursor.fetchone():
-                raise IdInexistenteError("Proyecto", id_proyecto)
-            
+            cls._verificar_dueno(cursor, id_proyecto, usuario_id)           
             cursor.execute("DELETE FROM proyectos WHERE id = %s", (id_proyecto,))
             connection.commit()
             
@@ -120,15 +129,12 @@ class Proyecto(ModeloBase):
             connection.close()
             
     @classmethod
-    def actualizar(cls, id_proyecto, datos):
+    def actualizar(cls, id_proyecto, datos, usuario_id):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
         try:
-            cursor.execute("SELECT id FROM proyectos WHERE id = %s", (id_proyecto,))
-            if not cursor.fetchone():
-                raise IdInexistenteError("Proyecto", id_proyecto)
-
+            cls._verificar_dueno(cursor, id_proyecto, usuario_id)
             # actualiza la tabla principal
             columnas = ['nombre', 'descripcion', 'etapa', 'fecha_fin', 'fecha_limite']
             valores = [datos.get(col) for col in columnas]

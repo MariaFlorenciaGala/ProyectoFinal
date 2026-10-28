@@ -14,3 +14,9 @@ class ColumnaNoNulaError(Exception):
     def __init__(self, columna):
         self.message = f"El campo '{columna}' es obligatorio y no puede estar vacío"
         super().__init__(self.message)
+
+
+class PermisoDenegadoError(Exception):
+    def __init__(self, entidad, id_buscado):
+        self.message = f"No tenés permiso para modificar el {entidad} {id_buscado}"
+        super().__init__(self.message)
