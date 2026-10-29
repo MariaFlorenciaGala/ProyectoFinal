@@ -138,3 +138,30 @@ class Habilidad(ModeloBase):
         finally:
             cursor.close()
             connection.close()
+
+
+    @classmethod
+    def obtener_por_usuario(cls, cur, usuario_id):
+        sql = """
+            SELECT 
+                h.id, 
+                c.nombre, 
+                h.tipo, 
+                h.nivel
+            FROM habilidades h
+            JOIN catalogo c ON h.id_item_catalogo = c.id
+            WHERE h.usuario_id = %s;
+        """
+        cur.execute(sql, (usuario_id,))
+        registros = cur.fetchall()
+        
+        lista_habilidades = []
+        for fila in registros:
+            lista_habilidades.append({
+                "id": fila[0],
+                "nombre": fila[1],
+                "tipo": fila[2],
+                "nivel": fila[3]
+            })
+            
+        return lista_habilidades
