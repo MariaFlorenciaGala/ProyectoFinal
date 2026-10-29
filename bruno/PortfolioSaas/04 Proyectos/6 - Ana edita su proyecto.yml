@@ -1,0 +1,35 @@
+info:
+  name: 6 - Ana edita su proyecto
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/proyectos/{{proyecto_id}}"
+  body:
+    type: json
+    data: |2-
+         {
+           "nombre": "Proyecto editado",
+           "descripcion": "Proyecto creado por Ana para probar el 403",
+           "etapa": "en_desarrollo",
+           "fecha_creacion": "2026-10-29",
+           "lenguajes_ids": [1, 2],
+           "links": [{ "tipo": "repositorio", "url": "https://github.com/ana/prueba" }]
+         }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
