@@ -53,7 +53,7 @@ class Habilidad(ModeloBase):
             connection.rollback()
             # Error de clave primaria duplicada (código 1062 en MySQL)
             if hasattr(e, 'errno') and e.errno == 1062:
-                raise ColumnaUnicaDuplicadaError(f"Ya tenés registrado este {tipo}.")
+                raise ColumnaUnicaDuplicadaError(f"Ya tenés registrado este {tipo}.", id_item)
             raise e
         finally:
             cursor.close()
