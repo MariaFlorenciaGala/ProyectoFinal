@@ -1,0 +1,26 @@
+info:
+  name: 7 - Editar nivel
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/habilidades"
+  body:
+    type: json
+    data: |-
+      {
+        "tipo": "lenguaje",
+        "id_item_catalogo": 1,
+        "nivel": "avanzado"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4IiwiZXhwIjoxNzkzMzAyMjA4fQ.fiPBwriQ70fwvU_3s9rAX8W9K0UR-Svjl_eBK1BTvuE
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,11 +1,24 @@
 from flask import Blueprint, request, jsonify, g
-from api.models.habilidad.habilidad import Habilidad
-from api.utils.decoradores import token_requerido
+from api.models.habilidad.habilidad import HABILIDAD_SCHEMA, Habilidad
+from api.utils.decoradores import token_requerido, validar_json
+import jsonschema
 
 habilidades_bp = Blueprint('habilidades', __name__)
 
+# Esta función es el puente entre JSON Schema y el decorador q armamos para validar, 
+# ya que el decorador espera una función que devuelva True o False y un mensaje de error.
+def validador_habilidad(datos):
+    try:
+        jsonschema.validate(instance=datos, schema=HABILIDAD_SCHEMA)
+        return True, None
+    except jsonschema.ValidationError as e:
+        # Si falla, devuelve False y el mensaje exacto de qué falló
+        return False, e.message
+
+
 @habilidades_bp.route('/habilidades', methods=['POST'])
 @token_requerido
+@validar_json(validador_habilidad)
 def agregar_habilidad():
     datos = request.get_json(silent=True)
     
@@ -31,6 +44,7 @@ def obtener_habilidades():
 
 @habilidades_bp.route('/habilidades', methods=['PUT'])
 @token_requerido
+@validar_json(validador_habilidad)
 def actualizar_habilidad():
     datos = request.get_json(silent=True)
     if not datos:

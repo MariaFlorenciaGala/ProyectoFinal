@@ -1,0 +1,18 @@
+info:
+  name: 9 - Borrar habilidad
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/habilidades/lenguaje/1"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4IiwiZXhwIjoxNzkzMzAyMjA4fQ.fiPBwriQ70fwvU_3s9rAX8W9K0UR-Svjl_eBK1BTvuE
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
