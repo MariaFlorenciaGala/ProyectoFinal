@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, g
 from api.models.proyecto.proyecto import Proyecto
 from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
-from api.utils.decoradores import token_requerido, validar_json
+from api.utils.decoradores import token_requerido, validar_json, verificar_propietario
 
 proyectos_bp = Blueprint('proyectos', __name__)
 
@@ -43,25 +43,23 @@ def mostrar_proyecto(id):
 
 @proyectos_bp.route('/proyectos/<int:id>', methods=['DELETE'])
 @token_requerido 
+@verificar_propietario(Proyecto)
 def eliminar_proyecto(id):
     try:
-        Proyecto.eliminar(id, g.usuario_id)
+        Proyecto.eliminar(id)
         return jsonify({"mensaje": "Proyecto eliminado con éxito"}), 200
-    except (IdInexistenteError, PermisoDenegadoError) as e:
-        raise e  # deriva a manejadores.py (devuelve 404 o 403)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
 @proyectos_bp.route('/proyectos/<int:id>', methods=['PUT'])
 @token_requerido 
+@verificar_propietario(Proyecto)
 @validar_json(Proyecto.validar)
 def actualizar_proyecto(id):
-    datos = request.get_json()    
+    datos = request.get_json()
     try:
-        proyecto_actualizado = Proyecto.actualizar(id, datos, g.usuario_id)
+        proyecto_actualizado = Proyecto.actualizar(id, datos)
         return jsonify(proyecto_actualizado), 200
-    except (IdInexistenteError, PermisoDenegadoError) as e:
-        raise e  # deriva a manejadores.py (devuelve 404)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
