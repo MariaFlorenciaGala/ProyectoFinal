@@ -22,9 +22,6 @@ def validador_habilidad(datos):
 def agregar_habilidad():
     datos = request.get_json(silent=True)
     
-    if not datos:
-        return jsonify({"error": "El cuerpo de la petición debe ser un JSON válido"}), 400
-
     try:
         nueva_habilidad = Habilidad.crear_habilidad(g.usuario_id, datos)
         return jsonify(nueva_habilidad), 201
@@ -47,9 +44,6 @@ def obtener_habilidades():
 @validar_json(validador_habilidad)
 def actualizar_habilidad():
     datos = request.get_json(silent=True)
-    if not datos:
-        return jsonify({"error": "Faltan los datos JSON"}), 400
-
     try:
         resultado = Habilidad.actualizar_nivel(g.usuario_id, datos)
         return jsonify(resultado), 200
