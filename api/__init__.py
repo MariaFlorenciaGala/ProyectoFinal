@@ -41,7 +41,7 @@ from api.routes.habilidades import habilidades_bp
 from api.routes.proyectos import proyectos_bp
 from api.routes.publico import publico_bp
 from api.routes.usuarios import usuarios_bp
-from api.routes.portafolio import portfolio_bp
+from api.routes.portfolio import portfolio_bp
 
 # Registramos los blueprints en la app
 app.register_blueprint(auth_bp, url_prefix='/auth')
