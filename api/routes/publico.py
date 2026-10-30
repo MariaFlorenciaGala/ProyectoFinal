@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify
-
 from api.models.usuario.usuario import Usuario
-from api.models.habilidad.habilidad import Habilidad
+
 
 # ------------------ Flor ----------------
 
@@ -15,10 +14,3 @@ def listar_devs():
     return jsonify(devs), 200
 
 # ---------------------------------------------------------
-
-# ------------------ Anto ----------------
-
-def obtener_habilidades(cur, usuario_id):
-
-    return Habilidad.obtener_por_usuario(cur, usuario_id)
-
