@@ -2,7 +2,7 @@
 import os
 import jwt
 from functools import wraps
-from flask import request, g, jsonify
+from flask import request, g
 
 from api.utils.excepciones_request import (
     CuerpoInvalidoError, 
@@ -51,22 +51,3 @@ def token_requerido(func):
         
         return func(*args, **kwargs)
     return wrapper
-
-def verificar_propietario(modelo):
-    """ Función para verificar si el usuario es propietario de lo que quiere modificar
-    
-    Toma como parámetro el modelo que se quiere modificar (Proyecto, Habilidad)
-    Si el id del usuario no coincide con el propietario, lo rechaza con un 403 y un mensaje de error
-    Si es el propietario, sigue el funcionamiento normal
-    """
-    def decorador(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            id_recurso = kwargs.get('id')            
-            if id_recurso:
-                recurso = modelo.obtener_por_id(id_recurso)                
-                if recurso["id_usuario"] != g.usuario_id:
-                    return jsonify({"error": "Acceso denegado: no sos el propietario de este recurso"}), 403                         
-            return func(*args, **kwargs)
-        return wrapper
-    return decorador
