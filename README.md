@@ -1,51 +1,175 @@
-# Protocolo de Integración y Trabajo en Equipo (Fase Pre-Git)
+# Portfolio de proyectos y Desarrolladores
 
-Este documento define la estructura y el flujo de trabajo que utilizaremos para gestionar el código fuente del proyecto. El objetivo principal es establecer pautas claras para evitar la sobrescritura accidental de archivos y garantizar una integración estable hasta que tengamos habilitado el repositorio en GitHub.
+Es una plataforma donde desarrolladores publican sus habilidades y proyectos;
+Tiene como base una implementación SaaS y es multi-tenant: cada usuario solo modifica lo suyo; 
+Cada portfolio es público, lo que permitirá tener un acceso a programadores y acceder a sus proyectos 
 
-## 1. Organización del Espacio de Trabajo
-* **Directorio Centralizado:** La única versión estable, oficial e integrada del proyecto reside en la carpeta compartida de Drive (`portfolio-saas`).
-* **Entorno Local:** Todo el desarrollo debe realizarse de forma aislada. Antes de iniciar cualquier tarea, es obligatorio descargar la última versión del directorio centralizado a la computadora personal.
+Proyecto Final Grupal - Proyecto Informático - UPSO 2026
 
-## 2. Roles y Propiedad del Código
-* **Responsabilidad de Integración:** Existe un único rol encargado de la integración (actualmente asignado a Florencia Gala). Ningún otro miembro del equipo debe modificar ni subir archivos directamente a la carpeta oficial.
-* **Propiedad Exclusiva:** Cada archivo del sistema tiene un dueño designado. Únicamente el dueño tiene autorización para editar ese código.
-* **Archivos Transversales:** Existen archivos estructurales que requieren la intervención de todos (ej. el enrutador principal `app.py`, el esquema de base de datos `schema.sql`, o los estilos globales). La edición de estos archivos sigue siendo exclusiva de su dueño. Si un desarrollador necesita agregar una línea en estos archivos, debe solicitarlo explícitamente mediante un comentario en la herramienta de gestión de tareas.
+## Tecnologias 
 
-## 3. Flujo de Desarrollo y Entregas
-Para garantizar un trabajo ordenado, el ciclo de cada tarea debe seguir estos pasos:
-1. **Sincronización:** Actualizar el estado de la tarea en el tablero a "En curso".
-2. **Desarrollo:** Escribir y probar el código de forma completamente local.
-3. **Entrega Aislada:** Al finalizar, subir *exclusivamente* los archivos modificados a la subcarpeta personal de entregas en Drive (ej. `entregas/nombre-del-desarrollador/`). No subir el proyecto entero.
-4. **Solicitud de Integración:** Notificar al rol integrador a través del tablero, detallando qué archivos están listos y especificando si hay dependencias con archivos transversales.
-5. **Validación:** El integrador consolida los archivos en la versión oficial, ejecuta pruebas de humo y, si todo funciona correctamente, marca la tarea como finalizada.
+- Backend 
+Python, Flask, mysql-connector-python
+- Base de datos 
+MySQL
+- Autenticación 
+JWT (PyJWT)
+- Validación 
+JSON Schema (jsonschema)
+- Cliente web 
+HTML, CSS y JavaScript puro 
+- Pruebas 
+Bruno
 
-## 4. Mantenimiento del Historial
-* **Prohibición de Borrado Local:** No se deben eliminar los archivos locales terminados, incluso después de que hayan sido integrados con éxito en Drive.
-* **Preparación para Git:** Cada desarrollador debe conservar todo su trabajo local intacto. Esto es un requisito para que, una vez que el profesor habilite GitHub, cada miembro pueda subir (pushear) sus propios cambios y mantener la autoría de sus líneas de código.
+El catálogo de lenguajes y tecnologías se obtiene de la API provista por el profesor.
 
-## 5. Políticas de Seguridad
-* **Protección de Credenciales:** Los archivos de variables de entorno (como `.env`) y las claves de acceso a APIs externas (como la `Grupo-Access-Key`) son estrictamente locales. **Bajo ninguna circunstancia** deben subirse a Drive, ni adjuntarse en entregas, ni compartirse en texto plano.
+## Estructura del proyecto
+proyectoGit/
+├── api/            # Backend (Flask)
+│   ├── models/     # Modelos: acceso a la base de datos
+│   ├── routes/     # Rutas de la API (Blueprints)
+│   ├── schemas/    # Contratos JSON Schema
+│   ├── services/   # Conexión con la API del profesor
+│   └── utils/      # Decoradores y excepciones
+├── front/          # Cliente web (HTML, CSS, JS)
+├── bruno/          # Colección de pruebas de Bruno
+├── docs/           # Documentación: diagramas, decisiones, protocolo
+├── settings/       # Scripts SQL y requirements.txt
+├── .env.example    # Modelo de variables de entorno
+└── main.py         # Punto de entrada de la API
+## Instalación
 
-## 6. Estándares de Código
-* **Nomenclatura:** Se establece el uso de `snake_case` (palabras en minúsculas separadas por guiones bajos, por ejemplo: `usuario_id`, `nueva_habilidad`) como estándar obligatorio para nombrar todas las variables y funciones a lo largo del desarrollo.
+### Requisitos
 
-## Herramientas que utilizaremos
-# ProyectoFinal
-## Herramientas para organizarnos
+- Python 3.12 o superior
+- MySQL (por ejemplo, con XAMPP)
+- Git
+- Bruno (para las pruebas)
 
-### Trello 
-Organización general
-https://trello.com/b/lLqku1HV/proyecto-final
+### 1. Clonar el repositorio
 
-### Draw.io
-https://app.diagrams.net/#G1gPlIP6izyknzbLu_oAkm4nmrH6rPd7Id#%7B%22pageId%22%3A%222QAzfZPw8FoLBELk7yHy%22%7D
+```bash
+git clone https://github.com/MariaFlorenciaGala/ProyectoFinal.git
+cd ProyectoFinal
+```
 
-### Figma 
-Front
-https://www.figma.com/design/nbzwgyRXICMWIXa1ZbrrQY/Untitled?node-id=1-2&t=Y5bhetOMcrr1Gtb1-1
+### 2. Entorno virtual y dependencias
 
-### Carpeta  compartida
-https://drive.google.com/drive/folders/1fQle6mHp0HDAyTHHhqETuJqLel1qAK6w
+```bash
+python -m venv .venv
+source .venv/Scripts/activate     
+pip install -r settings/requirements.txt
+```
+
+### 3. Variables de entorno
+
+Copiar `.env.example` como `.env` y completar los valores:
+
+|    Variable     | Descripción |
+|-----------------|-------------|
+| `DB_HOST`       |  |
+| `DB_PORT`       | ✏️ |
+| `DB_USER`       | ✏️ |
+| `DB_PASSWORD`   | ✏️ |
+| `DB_NAME`       | ✏️ |
+| `PROF_BASE_URL` | ✏️ |
+| `PROF_KEY`      | ✏️ |
+| `JWT_SECRET`    | ✏️ |
+
+Para generar un `JWT_SECRET`:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+El archivo `.env` nunca se sube al repositorio.
+
+### 4. Base de datos
+
+Ejecutar los scripts de `settings/` en este orden, como usuario `root`:
+
+1. `creacion_estructuras.sql`: crea la base `portfolio` y sus tablas.
+2. `creacion_usuario.sql`: crea el usuario de la API 
+3. `datos_prueba.sql`: carga usuarios, catálogo, habilidades y proyectos de prueba.
+
+---
+
+## Ejecución
+
+### API
+
+```bash
+python main.py
+```
+
+La API queda disponible en `http://localhost:5000`.
+Para verificarla: `http://localhost:5000/` responde `{"mensaje": "Api en funcionamiento"}`.
+
+### Cliente web
+
+Con la API prendida, abrir `front/login.html` en el navegador
+(con doble clic o con la extensión Live Server de VS Code).
 
 
+## Endpoints de la API
 
+|   Método |        Ruta                |   Token    |                Descripción                  |
+|----------|----------------------------|------------|---------------------------------------------|
+| `POST`   | `/auth/registro`           | No         | Registra un usuario                         |
+| `POST`   | `/auth/login`              | No         | Inicia sesión y devuelve el JWT             |
+| `GET`    | `/lenguajes`               | No         | Catálogo de lenguajes (filtro `?nombre=`)   |
+| `GET`    | `/tecnologias`             | No         | Catálogo de tecnologías (filtro `?nombre=`) |
+| `GET`    | `/portfolio`               | No         | Listado público de desarrolladores          |
+| `PUT`    | `/usuarios/{id}`           | Sí (dueño) | Edita el propio perfil                      |
+| `GET`    | `/habilidades`             | Sí         | Habilidades del usuario logueado            |
+| `POST`   | `/habilidades`             | Sí         | Agrega una habilidad (validada)             |
+| `PUT`    | `/habilidades`             | Sí         | Cambia el nivel de una habilidad            |
+| `DELETE` | `/habilidades/{tipo}/{id}` | Sí         | Elimina una habilidad                       |
+| `GET`    | `/proyectos`               | No         | Lista los proyectos                         |
+| `GET`    | `/proyectos/{id}`          | No         | Detalle de un proyecto                      |
+| `POST`   | `/proyectos`               | Sí         | Crea un proyecto                            |
+| `PUT`    | `/proyectos/{id}`          | Sí (dueño) | Edita un proyecto                           |
+| `DELETE` | `/proyectos/{id}`          | Sí (dueño) | Elimina un proyecto                         |
+
+- Las rutas con token requieren el header `Authorization: Bearer <token>`.
+- "Dueño" significa que solo el usuario que creó el recurso puede modificarlo: si no, responde **403**.
+- El catálogo es de solo lectura: `POST`, `PUT` y `DELETE` sobre `/lenguajes` y `/tecnologias` responden **405**.
+
+### Códigos de respuesta
+
+|   Código  |                Significado                        |
+|-----------|---------------------------------------------------|
+| 200 / 201 | OK / creado                                       |
+| 400       | Datos inválidos (no cumplen el JSON Schema)       |
+| 401       | Falta el token, o es inválido o está vencido      |
+| 403       | El recurso pertenece a otro usuario               |
+| 404       | El recurso no existe                              |
+| 405       | Método no permitido (catálogo)                    |
+| 409       | Dato duplicado (por ejemplo, email ya registrado) |
+
+---
+
+## Pruebas con Bruno
+
+1. Abrir Bruno → **Open Collection** → carpeta `bruno/PortfolioSaas`.
+2. Elegir el entorno **`local`**.
+3. Con la API prendida, clic derecho en una carpeta → **Run**.
+
+|        Carpeta    | Qué prueba |
+|-------------------|------------|
+| `01 Auth` | Registro y login (OK, email repetido, contraseña corta o incorrecta) |
+
+| `04 Proyectos` | Crear, editar y borrar proyectos, y el control de dueño (403) |
+
+---
+
+## Documentación
+
+- `docs/`: diagramas (clases, entidad-relación, secuencia) y decisiones de diseño.
+- `api/schemas/`: contratos JSON Schema de cada recurso.
+
+---
+
+## Equipo
+
+✏️ Nombres completos de los tres
