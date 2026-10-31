@@ -1,0 +1,77 @@
+document.addEventListener("DOMContentLoaded", async () => {
+    // toma id de la url
+    const parametros = new URLSearchParams(window.location.search);
+    const idUsuario = parametros.get("id");
+
+    if (!idUsuario) {
+        document.querySelector("#perfil-nombre").textContent = "Usuario no especificado";
+        return;
+    }
+
+    try {
+        // Consumir la API
+        const datos = await api(`/portfolio/${idUsuario}`);
+
+        // rellenar cabecera
+        document.querySelector("#perfil-nombre").textContent = datos.usuario.nombre;
+
+        // rellenar habilidades
+        const lenguajes = datos.habilidades.lenguajes.map(l => `${l.nombre} (${l.nivel})`).join(" • ");
+        document.querySelector("#perfil-lenguajes").textContent = lenguajes || "No hay lenguajes registrados";
+
+        const tecnologias = datos.habilidades.tecnologias.map(t => `${t.nombre} (${t.nivel})`).join(" • ");
+        document.querySelector("#perfil-tecnologias").textContent = tecnologias || "No hay tecnologías registradas";
+
+        // rellenar proyectos
+        const contenedorProyectos = document.querySelector("#perfil-proyectos");
+        contenedorProyectos.innerHTML = ""; // limpia el loading
+
+        if (datos.proyectos.length === 0) {
+            contenedorProyectos.textContent = "Este usuario aún no subió proyectos.";
+            return;
+        }
+
+        datos.proyectos.forEach(p => {
+            const tarjeta = document.createElement("div");
+            tarjeta.className = "tarjeta";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = p.nombre;
+
+            const descripcion = document.createElement("p");
+            descripcion.textContent = p.descripcion;
+            descripcion.style.textAlign = "left";
+
+            const detalles = document.createElement("div");
+            detalles.className = "dato__etiqueta";
+            detalles.textContent = `Etapa: ${p.etapa} | Tecnologías: ${p.tecnologias.join(", ")}`;
+
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(descripcion);
+            tarjeta.appendChild(detalles);
+            
+            // si el proyecto tiene links, se agregan como botones
+            if (p.links && p.links.length > 0) {
+                const cajaLinks = document.createElement("div");
+                cajaLinks.style.marginTop = "12px";
+                
+                p.links.forEach(link => {
+                    const a = document.createElement("a");
+                    a.href = link.url;
+                    a.className = "btn btn--secundario";
+                    a.style.marginRight = "10px";
+                    a.textContent = `Ver ${link.tipo}`;
+                    a.target = "_blank";
+                    cajaLinks.appendChild(a);
+                });
+                tarjeta.appendChild(cajaLinks);
+            }
+
+            contenedorProyectos.appendChild(tarjeta);
+        });
+
+    } catch (error) {
+        console.error("Error al cargar el perfil:", error);
+        document.querySelector("#perfil-nombre").textContent = "Error al cargar los datos";
+    }
+});
