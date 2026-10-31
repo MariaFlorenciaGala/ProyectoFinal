@@ -1,14 +1,17 @@
 info:
   name: 6 - Ver habilidades sin token
   type: http
-  seq: 6
+  seq: 7
 
 http:
   method: GET
   url: "{{baseUrl}}/habilidades"
-  auth:
-    type: bearer
-    token: ""
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
 
 settings:
   encodeUrl: true
