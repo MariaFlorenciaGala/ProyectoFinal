@@ -57,3 +57,18 @@ function postHabilidades(habilidad) {
     return fetch(API_URL + '/habilidades', requestOptions)
         .then(response => handleResponse(response));
 }
+
+// =========================================================
+// Función genérica para consumir endpoints GET (index y perfil)
+// =========================================================
+function api(endpoint) {
+    const requestOptions = {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json'
+        }
+    };
+
+    return fetch(API_URL + endpoint, requestOptions)
+        .then(response => handleResponse(response));
+}
