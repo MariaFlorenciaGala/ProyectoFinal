@@ -62,13 +62,14 @@ def verificar_propietario(modelo):
     def decorador(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            id_recurso = kwargs["id"]
-            recurso = modelo.mostrar_por_id(id_recurso)
-            if not recurso:
-                raise IdInexistenteError("recurso", id_recurso)
+            id_recurso = kwargs.get("id")
+            if id_recurso:
+                recurso = modelo.mostrar_por_id(id_recurso)
+                if not recurso:
+                    raise IdInexistenteError("recurso", id_recurso)
                 
-            if recurso["id_usuario"] != g.usuario_id:
-                raise PermisoDenegadoError("recurso", id_recurso)
+                if recurso["id_usuario"] != g.usuario_id:
+                    raise PermisoDenegadoError("recurso", id_recurso)
             return func(*args, **kwargs)
         return wrapper
     return decorador
