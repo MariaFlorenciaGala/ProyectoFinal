@@ -5,8 +5,8 @@ USE portfolio;
 -- ==========================================
 -- Contraseña para ambos: 12345678 (hash simulado de werkzeug)
 INSERT INTO usuarios (id, nombre, email, password) VALUES 
-(1, 'Ana', 'ana@ejemplo.com', 'scrypt:32768:8:1$simulacion$hash12345678'),
-(2, 'Luis', 'luis@ejemplo.com', 'scrypt:32768:8:1$simulacion$hash12345678');
+(1, 'Ana', 'ana@ejemplo.com', 'scrypt:32768:8:1$C4vUZB292BFYFun6$623cae0c900b326251b15806ceae9596f692fd931cc16dc6f89f3fdfdce6cd0133c32addb0962448e4ad8e915971b743161dfe6741e1ce64f17e63db2b3901ad'),
+(2, 'Luis', 'luis@ejemplo.com', 'scrypt:32768:8:1$C4vUZB292BFYFun6$623cae0c900b326251b15806ceae9596f692fd931cc16dc6f89f3fdfdce6cd0133c32addb0962448e4ad8e915971b743161dfe6741e1ce64f17e63db2b3901ad');
 
 -- ==========================================
 -- CATÁLOGOS LOCALES (Simulando API del profe)
