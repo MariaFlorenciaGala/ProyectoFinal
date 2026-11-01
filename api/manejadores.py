@@ -16,7 +16,7 @@ def manejar_id_inexistente(error):
 
 @app.errorhandler(ColumnaUnicaDuplicadaError)
 def manejar_columna_duplicada(error):
-    return jsonify({"error": str(error)}), 400
+    return jsonify({"error": str(error)}), 409
 
 @app.errorhandler(ColumnaNoNulaError)
 def manejar_columna_no_nula(error):
