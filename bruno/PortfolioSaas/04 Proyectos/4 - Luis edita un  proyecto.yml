@@ -1,7 +1,7 @@
 info:
   name: 4 - Luis edita un  proyecto
   type: http
-  seq: 10
+  seq: 4
 
 http:
   method: PUT

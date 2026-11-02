@@ -8,11 +8,7 @@ http:
   url: "{{baseUrl}}/tecnologias"
   body:
     type: json
-    data: |-
-      {
-        "nombre": "Docker", 
-       "categoria": "herramienta"
-      }
+    data: '{"nombre": "Docker", "categoria": "herramienta"}'
   auth: inherit
 
 runtime:

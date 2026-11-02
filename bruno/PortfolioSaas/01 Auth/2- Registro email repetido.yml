@@ -1,7 +1,7 @@
 info:
   name: 2- Registro email repetido
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: POST
