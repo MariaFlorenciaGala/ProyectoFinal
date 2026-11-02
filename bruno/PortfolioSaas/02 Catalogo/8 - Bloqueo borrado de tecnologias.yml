@@ -1,0 +1,27 @@
+info:
+  name: 8 - Bloqueo borrado de tecnologias
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/tecnologias"
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("El catálogo es de solo lectura", function () { 
+            expect(res.getStatus()).to.equal(405); 
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

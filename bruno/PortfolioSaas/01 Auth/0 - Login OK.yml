@@ -1,7 +1,7 @@
 info:
-  name: 4- Login OK
+  name: 0 - Login OK
   type: http
-  seq: 5
+  seq: 1
 
 http:
   method: POST
