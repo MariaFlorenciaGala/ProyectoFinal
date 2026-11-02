@@ -69,7 +69,41 @@
 
       <section id="habilidades" class="tarjeta">
         <h2>Mis habilidades</h2>
-        <p>Próximamente (Anto)</p>
+        
+        <form id="form-habilidad" novalidate>
+          
+          <div class="dato__fila">
+            <!-- Selector de Tipo -->
+            <select id="tipo-habilidad" aria-label="Tipo de habilidad" required>
+              <option value="" disabled selected>Tipo</option>
+              <option value="lenguaje">Lenguaje</option>
+              <option value="tecnologia">Tecnología</option>
+            </select>
+
+            <!-- Selector de ítem (del catálogo) -->
+            <select id="item-habilidad" aria-label="Ítem de catálogo" required disabled>
+              <option value="" disabled selected>Elegí un ítem...</option>
+            </select>
+
+            <!--Selector del nivel -->
+            <select id="nivel-habilidad" aria-label="Nivel" required>
+              <option value="" disabled selected>Nivel</option>
+              <option value="basico">Básico</option>
+              <option value="intermedio">Intermedio</option>
+              <option value="avanzado">Avanzado</option>
+            </select>
+
+            <button type="submit" class="btn" id="btn-agregar-habilidad">+ Añadir</button>
+          </div>
+          <p class="form__error" id="error-habilidad"></p>
+
+        </form>
+
+        <div id="lista-habilidades" style="margin-top: 20px;">
+          <!-- Acá van a renderizarse las habilidades con los botones de editar y eliminar -->
+        </div>
+      </section>
+
       </section>
 
       <section id="proyectos" class="tarjeta">
@@ -90,12 +124,13 @@
           <p>Portfolio de proyectos y desarrolladores</p>
           <p>
             Hecho con <span class="pie__corazon" aria-label="amor">♥</span> por
-            Antonella Sánchez, M. Florencia Gala y Sergio Yañez
+            Antonela Sánchez, M. Florencia Gala y Sergio Yañez
           </p>
         </div>
       </div>
     </footer>
 
+    <script src="js/api.js"></script>
     <script src="js/panel.js"></script>
   </body>
 </html>

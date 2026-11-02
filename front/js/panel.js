@@ -100,3 +100,164 @@ btnSalir.addEventListener("click",function(){
     localStorage.removeItem("usuario_email");
     location.href = "index.html";
 })
+
+
+
+
+// ================ Habilidades =======================================
+
+
+const selectTipo = document.getElementById("tipo-habilidad");
+const selectItem = document.getElementById("item-habilidad");
+const selectNivel = document.getElementById("nivel-habilidad");
+const formHabilidad = document.getElementById("form-habilidad");
+const errorHabilidad = document.getElementById("error-habilidad");
+const listaHabilidades = document.getElementById("lista-habilidades");
+
+//Carga el catálogo al entrar
+if (selectTipo) {
+    selectTipo.addEventListener("change", () => {
+        const tipoElegido = selectTipo.value; // va a ser "lenguaje" o "tecnologia"
+        
+        //selector en estado de carga
+        selectItem.innerHTML = '<option value="" disabled selected>Cargando...</option>';
+        selectItem.disabled = true;
+
+        //elegimos el endpoint del profe
+        const peticion = (tipoElegido === "lenguaje") ? getLenguajes() : getTecnologias();
+
+        peticion
+            .then(datos => {
+                selectItem.innerHTML = '<option value="" disabled selected>Elegí un ítem...</option>';
+                selectItem.disabled = false;
+                
+                datos.forEach(item => {
+                    const op = document.createElement("option");
+                    op.value = item.id;
+                    op.textContent = item.nombre;
+                    selectItem.appendChild(op);
+                });
+            })
+            .catch(error => {
+                console.error("Falló la API del profe:", error);
+                if (errorHabilidad) errorHabilidad.textContent = "Error al cargar el catálogo de Carlos.";
+            });
+    });
+}
+
+//Guarda una habilidad nueva
+if (formHabilidad) {
+    formHabilidad.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        
+        const nuevaHabilidad = {
+            tipo: selectTipo.value,
+            id_item_catalogo: Number(selectItem.value),
+            nivel: selectNivel.value
+        };
+
+        postHabilidad(nuevaHabilidad)
+            .then(() => {
+                formHabilidad.reset();
+                if (errorHabilidad) errorHabilidad.textContent = "";
+                console.log("Habilidad guardada correctamente.");            })
+            .catch(error => {
+                if (errorHabilidad) errorHabilidad.textContent = "Error al guardar: " + error.message;
+            });
+    });
+}
+
+//Render de la lista de haiblidades con los botones
+//...................................................
+function cargarMisHabilidades() {
+    if (!listaHabilidades) return;
+
+    listaHabilidades.innerHTML = "<p>Cargando habilidades...</p>";
+
+    getMisHabilidades()
+        .then(habilidades => {
+            listaHabilidades.innerHTML = "";
+
+            if (habilidades.length === 0) {
+                listaHabilidades.innerHTML = "<p>Todavía no agregaste ninguna habilidad.</p>";
+                return;
+            }
+
+            // Recorremos cada habilidad que devolvió el backend
+            habilidades.forEach(hab => {
+                // Creamos el contenedor del renglón
+                const divFila = document.createElement("div");
+                divFila.className = "dato__fila";
+                divFila.style.marginBottom = "15px";
+
+            
+                const spanNombre = document.createElement("span");
+                spanNombre.className = "dato__valor";
+                spanNombre.textContent = `${hab.item_nombre} (${hab.tipo})`;
+
+                
+                const selectNivelEdit = document.createElement("select");
+                selectNivelEdit.innerHTML = `
+                    <option value="basico" ${hab.nivel === 'basico' ? 'selected' : ''}>Básico</option>
+                    <option value="intermedio" ${hab.nivel === 'intermedio' ? 'selected' : ''}>Intermedio</option>
+                    <option value="avanzado" ${hab.nivel === 'avanzado' ? 'selected' : ''}>Avanzado</option>
+                `;
+
+                //Botón para actualizar el nivel (llama al PUT)
+                const btnNivel = document.createElement("button");
+                btnNivel.className = "btn btn--secundario";
+                btnNivel.textContent = "Cambiar nivel";
+                btnNivel.addEventListener("click", () => {
+                    const nuevoNivel = selectNivelEdit.value;
+
+                    // Le mandamos el objeto que espera el validador del backend
+                    const datosActualizacion = {
+                        tipo: hab.tipo,
+                        id_item_catalogo: hab.id_item_catalogo,
+                        nivel: nuevoNivel
+                    };
+
+                    putHabilidad(datosActualizacion)
+                        .then(() => {
+                            console.log("Nivel actualizado con éxito");
+                            cargarMisHabilidades(); //Recargamos par actualizar
+                        })
+                        .catch(error => alert("Error al actualizar: " + error.message));
+                });
+
+                //botón para eliminar (llama al DELETE)
+                const btnEliminar = document.createElement("button");
+                btnEliminar.className = "btn-icono"; // Podrías ponerle un SVG de tacho de basura
+                btnEliminar.textContent = "Eliminar";
+                btnEliminar.style.marginLeft = "10px";
+
+                btnEliminar.innerHTML = `
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                `;
+
+                btnEliminar.addEventListener("click", () => {
+                    if (confirm("¿Seguro que querés borrar esta habilidad?")) {
+                        deleteHabilidad(hab.tipo, hab.id_item_catalogo)
+                            .then(() => {
+                                cargarMisHabilidades(); 
+                            })
+                            .catch(error => alert("Error al eliminar: " + error.message));
+                    }
+                });
+
+                divFila.appendChild(spanNombre);
+                divFila.appendChild(selectNivelEdit);
+                divFila.appendChild(btnNivel);
+                divFila.appendChild(btnEliminar);
+                
+                listaHabilidades.appendChild(divFila);
+            });
+        })
+        .catch(error => {
+            listaHabilidades.innerHTML = `<p class="form__error">Error al traer tus datos: ${error.message}</p>`;
+        });
+}
+
+cargarMisHabilidades();
