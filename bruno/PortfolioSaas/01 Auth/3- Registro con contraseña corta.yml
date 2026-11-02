@@ -1,7 +1,7 @@
 info:
   name: 3- Registro con contraseña corta
   type: http
-  seq: 4
+  seq: 3
 
 http:
   method: POST
