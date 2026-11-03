@@ -61,14 +61,14 @@ function getTecnologias() {
 function getLenguajes() {
     const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
     // Ahora apunta a tu puente Flask local
-    return fetch(API_URL + '/catalogo/lenguajes', requestOptions)
+    return fetch(API_URL + '/lenguajes', requestOptions)
         .then(response => handleResponse(response));
 }
 
 function getTecnologias() {
     const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
     // Ahora apunta a tu puente Flask local
-    return fetch(API_URL + '/catalogo/tecnologias', requestOptions)
+    return fetch(API_URL + '/tecnologias', requestOptions)
         .then(response => handleResponse(response));
 }
 
@@ -208,4 +208,30 @@ function putUsuario(id, datos) {
     };
     return fetch(API_URL + '/usuarios/' + id, requestOptions)
         .then(response => handleResponse(response));
+}
+
+function postProyecto(datos) {
+    const requestOptions = {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        },
+        body: JSON.stringify(datos)
+    };
+    return fetch(API_URL + '/proyectos', requestOptions).then(handleResponse);
+}
+
+function putProyecto(id, datos) {
+    const requestOptions = {
+        method: 'PUT',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        },
+        body: JSON.stringify(datos)
+    };
+    return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
 }
