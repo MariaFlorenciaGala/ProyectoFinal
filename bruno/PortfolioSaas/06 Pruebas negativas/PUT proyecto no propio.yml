@@ -1,0 +1,26 @@
+info:
+  name: PUT proyecto no propio
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/proyectos/1"
+  auth:
+    type: bearer
+    token: "{{token_luis}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("No puede editar proyectos ajenos", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

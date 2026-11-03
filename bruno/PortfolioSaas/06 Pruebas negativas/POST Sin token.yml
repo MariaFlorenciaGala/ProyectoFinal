@@ -1,0 +1,24 @@
+info:
+  name: POST Sin token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/proyectos"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Rechaza peticiones sin token", function () {
+          expect(res.getStatus()).to.equal(401);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
