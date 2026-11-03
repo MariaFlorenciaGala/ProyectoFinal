@@ -1,9 +1,9 @@
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = "http://127.0.0.1:5000"; // URL base del backend Flask
+const API_EXTERNA_URL = "https://carlosdevuni.pythonanywhere.com/api/v0"; // URL temporal base de la API del profe (expira 05/11)
 
 
-// =========================================================
 // handleResponse — maneja la respuesta de la API, devolviendo JSON o lanzando un error
-// =========================================================
+// .....................................................................................
 function handleResponse(response) {
     if (response.status === 204) {
         return null;
@@ -24,9 +24,9 @@ function handleResponse(response) {
         });
 }
 
-// =========================================================
+
 // GET /portfolio — obtener todos los desarrolladores 
-// =========================================================
+// ..................................................
 function getPortfolio() {
     const requestOptions = {
         method: 'GET',
@@ -39,10 +39,57 @@ function getPortfolio() {
         .then(response => handleResponse(response));
 }
 
-// =========================================================
+
+
+/*// ================= CATALOGOS EXTERNOS (API del Profes) =======================
+
+function getLenguajes() {
+    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
+    return fetch(API_EXTERNA_URL + '/lenguajes', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+function getTecnologias() {
+    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
+    return fetch(API_EXTERNA_URL + '/tecnologias', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+*/
+
+function getLenguajes() {
+    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
+    // Ahora apunta a tu puente Flask local
+    return fetch(API_URL + '/catalogo/lenguajes', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+function getTecnologias() {
+    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
+    // Ahora apunta a tu puente Flask local
+    return fetch(API_URL + '/catalogo/tecnologias', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+//================================= HABILIDADES ============================
+
+// GET de las habilidades del usuario actual
+function getMisHabilidades() {
+    const requestOptions = {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem("token")}`
+        }
+    };
+    return fetch(API_URL + '/habilidades', requestOptions)
+        .then(response => handleResponse(response));
+}
+
 // POST /habilidades — crear una habilidad
-// =========================================================
-function postHabilidades(habilidad) {
+// ........................................
+function postHabilidad(habilidad) {
     const requestOptions = {
         method: 'POST',
         headers: {
@@ -58,9 +105,43 @@ function postHabilidades(habilidad) {
         .then(response => handleResponse(response));
 }
 
-// =========================================================
+
+// PUT /habilidades — actualizar el nivel de una habilidad
+// ..............................................................
+function putHabilidad(datosHabilidad) {
+    const requestOptions = {
+        method: 'PUT',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem("token")}`
+        },
+        body: JSON.stringify(datosHabilidad)
+    };
+    return fetch(API_URL + '/habilidades', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+// DELETE /habilidades/{id} — eliminar una habilidad
+// ................................................................
+function deleteHabilidad(tipo, id_item_catalogo) {
+    const requestOptions = {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem("token")}`
+        }
+    };
+    return fetch(API_URL + '/habilidades/' + tipo + '/' + id_item_catalogo, requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+
+// ======================================================================
 // Función genérica para consumir endpoints GET (index y perfil)
-// =========================================================
+// .............................................................
 function api(endpoint) {
     const requestOptions = {
         method: 'GET',
