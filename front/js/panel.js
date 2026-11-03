@@ -41,13 +41,12 @@ document.getElementById("btn-cancelar").addEventListener("click", function () {
 });
 
 // Guardar: mandar el nombre nuevo a la API
-formPerfil.addEventListener("submit", async function (evento) {
+formPerfil.addEventListener("submit", function (evento) {
   evento.preventDefault();
   errorPerfil.textContent = "";
 
   const nuevoNombre = inputNombre.value.trim();
 
-  // Validaciones (las mismas que en el registro)
   if (nuevoNombre === "") {
     errorPerfil.textContent = "Ingresá tu nombre";
     return;
@@ -59,35 +58,22 @@ formPerfil.addEventListener("submit", async function (evento) {
 
   const usuarioId = localStorage.getItem("usuario_id");
 
-  try {
-    const respuesta = await fetch("http://localhost:5000/usuarios/" + usuarioId, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token     // ← la ruta es privada
-      },
-      body: JSON.stringify({ nombre: nuevoNombre })
+  putUsuario(usuarioId, { nombre: nuevoNombre })
+    .then(() => {
+      valorNombre.textContent = nuevoNombre;
+      saludo.textContent = "Hola, " + nuevoNombre;
+      localStorage.setItem("usuario_nombre", nuevoNombre);
+
+      formPerfil.hidden = true;
+      verNombre.hidden = false;
+    })
+    .catch(e => {
+      if (e instanceof TypeError && e.status === undefined) {
+        errorPerfil.textContent = "No se pudo conectar con el servidor";
+      } else {
+        errorPerfil.textContent = e.message;
+      }
     });
-
-    const datos = await respuesta.json();
-
-    if (!respuesta.ok) {
-      errorPerfil.textContent = datos.error;
-      return;
-    }
-
-    // Todo bien: actualizar los 3 lugares
-    valorNombre.textContent = nuevoNombre;
-    saludo.textContent = "Hola, " + nuevoNombre;
-    localStorage.setItem("usuario_nombre", nuevoNombre);
-
-    // Volver al modo lectura
-    formPerfil.hidden = true;
-    verNombre.hidden = false;
-
-  } catch (e) {
-    errorPerfil.textContent = "No se pudo conectar con el servidor";
-  }
 });
 
 // Salir
