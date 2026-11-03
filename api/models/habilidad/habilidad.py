@@ -68,13 +68,17 @@ class Habilidad(ModeloBase):
         cursor = connection.cursor(dictionary=True)
 
         try:            
-             # Junta las habilidades de las dos tablas en una sola lista
+             # Junta las habilidades de las dos tablas Y hace JOIN para traer el nombre del catálogo
             query = """
-                SELECT 'lenguaje' AS tipo, id_lenguaje AS id_item_catalogo, nivel
-                FROM habilidades_lenguajes WHERE id_usuario = %s
+                SELECT 'lenguaje' AS tipo, hl.id_lenguaje AS id_item_catalogo, hl.nivel, l.nombre AS item_nombre
+                FROM habilidades_lenguajes hl
+                JOIN lenguajes l ON hl.id_lenguaje = l.id
+                WHERE hl.id_usuario = %s
                 UNION ALL
-                SELECT 'tecnologia', id_tecnologia, nivel
-                FROM habilidades_tecnologias WHERE id_usuario = %s
+                SELECT 'tecnologia', ht.id_tecnologia, ht.nivel, t.nombre AS item_nombre
+                FROM habilidades_tecnologias ht
+                JOIN tecnologias t ON ht.id_tecnologia = t.id
+                WHERE ht.id_usuario = %s
                 """
             cursor.execute(query, (id_usuario, id_usuario))                  
             return cursor.fetchall()

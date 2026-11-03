@@ -2,6 +2,7 @@ import logging
 from flask import Flask, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
+from api.services.catalogo_service import sincronizar_catalogo
 
 
 # Leer el archivo .env
@@ -13,6 +14,8 @@ logging.basicConfig(filename="api.log", level=logging.INFO)
 # Crear la instancia de Flask
 app = Flask(__name__)
 app.json.ensure_ascii = False
+
+sincronizar_catalogo()
 
 # Activar CORS para que el frontend pueda llamar a la API
 CORS(app)
