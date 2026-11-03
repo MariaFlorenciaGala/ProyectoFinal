@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify, g
 from api.models.proyecto.proyecto import Proyecto
 from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
+from api.utils.excepciones_request import DatosNoValidosError
 from api.utils.decoradores import token_requerido, validar_json, verificar_propietario
 
 proyectos_bp = Blueprint('proyectos', __name__)
@@ -17,6 +18,8 @@ def crear_proyecto():
     try:
         nuevo_proyecto = Proyecto.post_proyecto(datos)
         return jsonify(nuevo_proyecto), 201
+    except DatosNoValidosError:          
+        raise  #el raise solo lo deriva a manejadores.py (devuelve 400)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -61,5 +64,7 @@ def actualizar_proyecto(id):
     try:
         proyecto_actualizado = Proyecto.actualizar(id, datos)
         return jsonify(proyecto_actualizado), 200
+    except DatosNoValidosError:          
+        raise  #el raise solo lo deriva a manejadores.py (devuelve 400)
     except Exception as e:
         return jsonify({"error": str(e)}), 500

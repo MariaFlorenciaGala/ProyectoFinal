@@ -4,6 +4,7 @@ from api.models.proyecto.proyecto_mapping import COLUMNA_DB
 import json
 from pathlib import Path
 from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.excepciones_request import DatosNoValidosError
 
 # Cargar schema
 SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
@@ -14,12 +15,29 @@ class Proyecto(ModeloBase):
     schema = PROYECTO_SCHEMA    
     _columna_de = COLUMNA_DB
 
+    # Valida que todos los ids existan en el catálogo ANTES de guardar.
+    # Si falta alguno, lanza DatosNoValidosError (→ 400) diciendo cuáles.
+    @staticmethod
+    def _validar_ids_catalogo(cursor, tabla, ids, nombre):
+        if not ids:
+            return
+        marcadores = ", ".join(["%s"] * len(ids))
+        cursor.execute(f"SELECT id FROM {tabla} WHERE id IN ({marcadores})", ids)
+        encontrados = {fila["id"] for fila in cursor.fetchall()}
+        faltantes = set(ids) - encontrados
+        if faltantes:
+            raise DatosNoValidosError(f"No existen en el catálogo de {nombre}: {sorted(faltantes)}")
+
     @classmethod
     def post_proyecto(cls, datos):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
         try:
+            # Antes de guardar nada, chequear que los lenguajes y tecnologías existan
+            cls._validar_ids_catalogo(cursor, "lenguajes", datos.get("lenguajes_ids"), "lenguajes")
+            cls._validar_ids_catalogo(cursor, "tecnologias", datos.get("tecnologias_ids"), "tecnologías")
+
             # Insertar el registro principal en proyectos
             columnas_principales = ['id_usuario', 'nombre', 'descripcion', 'etapa', 'fecha_creacion', 'fecha_fin', 'fecha_limite']
             valores_principales = [datos.get(col) for col in columnas_principales]
@@ -121,6 +139,10 @@ class Proyecto(ModeloBase):
         cursor = connection.cursor(dictionary=True)
         
         try:
+            # Antes de guardar nada, chequear que los lenguajes y tecnologías existan
+            cls._validar_ids_catalogo(cursor, "lenguajes", datos.get("lenguajes_ids"), "lenguajes")
+            cls._validar_ids_catalogo(cursor, "tecnologias", datos.get("tecnologias_ids"), "tecnologías") 
+            
             # actualiza la tabla principal
             columnas = ['nombre', 'descripcion', 'etapa', 'fecha_fin', 'fecha_limite']
             valores = [datos.get(col) for col in columnas]
