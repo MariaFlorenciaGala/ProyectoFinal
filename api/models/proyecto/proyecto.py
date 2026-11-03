@@ -81,7 +81,11 @@ class Proyecto(ModeloBase):
             cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_nuevo_proyecto,))
             proyecto_creado = cursor.fetchone()
             return proyecto_creado
-            
+
+        except DatosNoValidosError as e:
+            # Si es un error de validación, hacemos rollback pero levantamos la misma excepción
+            connection.rollback()
+            raise e    
         except Exception as e:
             # Si algo falla se revierte todo y se lanza exepción 
             connection.rollback()
@@ -185,7 +189,12 @@ class Proyecto(ModeloBase):
             cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_proyecto,))
             return cursor.fetchone()
             
+        except DatosNoValidosError as e:
+            # Si es un error de validación, hacemos rollback pero levantamos la misma excepción
+            connection.rollback()
+            raise e    
         except Exception as e:
+            # Si algo falla se revierte todo y se lanza exepción 
             connection.rollback()
             raise e
             
