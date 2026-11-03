@@ -1,0 +1,24 @@
+info:
+  name: POST Catálogo - lenguajes
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/lenguajes"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Rechaza POST en catálogo", function () {
+          expect(res.getStatus()).to.equal(405);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
