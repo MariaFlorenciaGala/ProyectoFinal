@@ -3,6 +3,8 @@ const token = localStorage.getItem("token");
 const nombre = localStorage.getItem("usuario_nombre");
 const email = localStorage.getItem("usuario_email");
 //const bio = localStorage.getItem("usuario_bio");
+const usuarioId = localStorage.getItem("usuario_id");
+
 
 //Seguridad para que solo ingrese con token
 if (!token) {
@@ -80,15 +82,9 @@ formPerfil.addEventListener("submit", function (evento) {
 const btnSalir = document.getElementById("btn-salir");
 
 btnSalir.addEventListener("click",function(){
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario_id");
-    localStorage.removeItem("usuario_nombre");
-    localStorage.removeItem("usuario_email");
+    localStorage.clear(); // Limpia token, id, nombre y email de una vez
     location.href = "index.html";
 })
-
-
-
 
 // ================ Habilidades =======================================
 
@@ -249,3 +245,128 @@ function cargarMisHabilidades() {
 }
 
 cargarMisHabilidades();
+
+// gestión de proyectos
+
+const formProyecto = document.getElementById("form-proyecto");
+const selectLenguajes = document.getElementById("proyecto-lenguajes");
+const selectTecnologias = document.getElementById("proyecto-tecnologias");
+const contenedorLinks = document.getElementById("contenedor-links");
+const btnAgregarLink = document.getElementById("btn-agregar-link");
+const errorProyecto = document.getElementById("error-proyecto");
+
+// Carga inicial de catálogos
+document.addEventListener("DOMContentLoaded", () => {
+    getLenguajes()
+        .then(lenguajes => {
+            selectLenguajes.innerHTML = "";
+            lenguajes.forEach(l => {
+                selectLenguajes.insertAdjacentHTML('beforeend', `<option value="${l.id}">${l.nombre}</option>`);
+            });
+        })
+        .catch(error => console.error("Error al cargar lenguajes:", error));
+
+    getTecnologias()
+        .then(tecnologias => {
+            selectTecnologias.innerHTML = "";
+            tecnologias.forEach(t => {
+                selectTecnologias.insertAdjacentHTML('beforeend', `<option value="${t.id}">${t.nombre}</option>`);
+            });
+        })
+        .catch(error => console.error("Error al cargar tecnologías:", error));
+});
+
+// Función para insertar filas de links
+function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
+    const html = `
+        <div class="fila-link" style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <select class="link-tipo">
+                <option value="repositorio" ${tipoSeleccionado === 'repositorio' ? 'selected' : ''}>Repositorio</option>
+                <option value="demo" ${tipoSeleccionado === 'demo' ? 'selected' : ''}>Demo</option>
+                <option value="documentacion" ${tipoSeleccionado === 'documentacion' ? 'selected' : ''}>Documentación</option>
+            </select>
+            <input type="url" class="link-url" placeholder="https://..." style="flex-grow: 1;" value="${urlIngresada}">
+            <button type="button" class="btn-eliminar-link btn btn--peligro">X</button>
+        </div>
+    `;
+    contenedorLinks.insertAdjacentHTML('beforeend', html);
+}
+
+btnAgregarLink.addEventListener("click", () => {
+    agregarFilaLink();
+});
+
+// Delegación de eventos para eliminar fila de links, por lo menos hay que tener 1
+contenedorLinks.addEventListener("click", (e) => {
+    if (e.target.classList.contains("btn-eliminar-link")) {
+        if (document.querySelectorAll(".fila-link").length > 1) {
+            e.target.closest(".fila-link").remove();
+        }
+    }
+});
+
+// Mostrar/Ocultar formulario de proyectos
+document.getElementById("btn-nuevo-proyecto").addEventListener("click", () => {
+    formProyecto.reset();
+    document.getElementById("proyecto-id").value = "";
+    contenedorLinks.innerHTML = ""; 
+    agregarFilaLink(); // inicializamos con 1 fila vacía por defecto
+    formProyecto.hidden = false;
+});
+
+document.getElementById("btn-cancelar-proyecto").addEventListener("click", () => {
+    formProyecto.hidden = true;
+});
+
+// Guardar Proyecto (POST / PUT)
+formProyecto.addEventListener("submit", (e) => {
+    e.preventDefault();
+    errorProyecto.textContent = "";
+
+    // Obtener los valores seleccionados de los select múltiple
+    const lenguajesIds = Array.from(selectLenguajes.selectedOptions).map(op => Number(op.value));
+    const tecnologiasIds = Array.from(selectTecnologias.selectedOptions).map(op => Number(op.value));
+
+    if (lenguajesIds.length === 0 || tecnologiasIds.length === 0) {
+        errorProyecto.textContent = "Elegí al menos un lenguaje y una tecnología.";
+        return;
+    }
+
+    // Recolectar datos de las filas dinámicas de links
+    const links = Array.from(document.querySelectorAll(".fila-link"))
+        .map(fila => ({
+            tipo: fila.querySelector(".link-tipo").value,
+            url: fila.querySelector(".link-url").value.trim()
+        }))
+        .filter(link => link.url !== "");
+
+    // Construcción del JSON a enviar
+    const datosProyecto = {
+        nombre: document.getElementById("proyecto-nombre").value.trim(),
+        descripcion: document.getElementById("proyecto-descripcion").value.trim(),
+        etapa: document.getElementById("proyecto-etapa").value,
+        fecha_creacion: new Date().toISOString().split('T')[0], 
+        lenguajes_ids: lenguajesIds,
+        tecnologias_ids: tecnologiasIds,
+        links: links
+    };
+
+    const proyectoId = document.getElementById("proyecto-id").value;
+    
+    // Decidir dinámicamente si llamamos al método PUT o POST de api.js
+    const peticion = proyectoId ? putProyecto(proyectoId, datosProyecto) : postProyecto(datosProyecto);
+
+    peticion
+        .then(() => {
+            formProyecto.reset();
+            formProyecto.hidden = true;
+            alert("Proyecto guardado exitosamente");
+        })
+        .catch(error => {
+            if (error instanceof TypeError && error.status === undefined) {
+                errorProyecto.textContent = "No se pudo conectar con el servidor";
+            } else {
+                errorProyecto.textContent = error.message;
+            }
+        });
+});

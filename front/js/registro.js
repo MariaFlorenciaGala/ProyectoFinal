@@ -4,7 +4,7 @@ const inputEmail = document.getElementById("email");
 const inputPassword = document.getElementById("password");
 const error = document.getElementById("error");
 
-const API_URL = "http://localhost:5000";
+//const API_URL = "http://localhost:5000";
 
 // Patrón simple de email: algo@algo.algo, sin espacios
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

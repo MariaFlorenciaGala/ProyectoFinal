@@ -106,7 +106,53 @@
 
       <section id="proyectos" class="tarjeta">
         <h2>Mis proyectos</h2>
-        <p>Próximamente (Sergio)</p>
+        <button id="btn-nuevo-proyecto" class="btn">Nuevo Proyecto</button>
+        
+        <form id="form-proyecto" hidden style="margin-top: 20px;" novalidate>
+            <input type="hidden" id="proyecto-id">
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-nombre">Nombre:</label>
+                <input type="text" id="proyecto-nombre" required>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-descripcion">Descripción:</label>
+                <textarea id="proyecto-descripcion" required></textarea>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-etapa">Etapa:</label>
+                <select id="proyecto-etapa" required>
+                    <option value="planificacion">Planificación</option>
+                    <option value="en_desarrollo">En Desarrollo</option>
+                    <option value="produccion">Producción</option>
+                </select>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-lenguajes">Lenguajes (Ctrl/Cmd + Clic para varios):</label>
+                <select id="proyecto-lenguajes" multiple required></select>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-tecnologias">Tecnologías (Ctrl/Cmd + Clic para varios):</label>
+                <select id="proyecto-tecnologias" multiple required></select>
+            </div>
+            
+            <fieldset style="margin: 16px 0; padding: 12px; border: 1px solid #ccc;">
+                <legend class="dato__etiqueta">Links del Proyecto</legend>
+                
+                <!-- Contenedor vacío donde JS inyectará las filas -->
+                <div id="contenedor-links"></div>
+                
+                <button type="button" id="btn-agregar-link" class="btn btn--secundario">+ Agregar link</button>
+            </fieldset>
+            
+            <p id="error-proyecto" class="form__error"></p>
+            <button type="submit" class="btn">Guardar Proyecto</button>
+            <button type="button" id="btn-cancelar-proyecto" class="btn btn--secundario">Cancelar</button>
+        </form>
       </section>
     </main>
 
