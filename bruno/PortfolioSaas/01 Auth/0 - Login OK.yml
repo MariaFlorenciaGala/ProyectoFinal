@@ -31,6 +31,14 @@ runtime:
       variable:
         name: token
         scope: runtime
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.usuario.id
+        method: jsonq
+      variable:
+        name: ana_id
+        scope: runtime
 
 settings:
   encodeUrl: true

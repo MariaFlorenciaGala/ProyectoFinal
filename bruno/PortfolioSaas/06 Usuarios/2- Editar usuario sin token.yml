@@ -1,0 +1,28 @@
+info:
+  name: 2- Editar usuario sin token
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/usuarios/{{ana_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Hackeando a Ana"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
