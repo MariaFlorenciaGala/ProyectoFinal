@@ -1,7 +1,7 @@
 info:
   name: 7 - Ana borra su proyecto
   type: http
-  seq: 7
+  seq: 13
 
 http:
   method: DELETE
