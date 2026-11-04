@@ -248,6 +248,7 @@ cargarMisHabilidades();
 
 // gestión de proyectos
 
+const listaProyectos = document.getElementById("lista-proyectos");
 const formProyecto = document.getElementById("form-proyecto");
 const selectLenguajes = document.getElementById("proyecto-lenguajes");
 const selectTecnologias = document.getElementById("proyecto-tecnologias");
@@ -361,6 +362,7 @@ formProyecto.addEventListener("submit", (e) => {
             formProyecto.reset();
             formProyecto.hidden = true;
             alert("Proyecto guardado exitosamente");
+            cargarMisProyectos();
         })
         .catch(error => {
             if (error instanceof TypeError && error.status === undefined) {
@@ -435,3 +437,5 @@ function editarProyecto(id) {
     formProyecto.hidden = false;
     formProyecto.scrollIntoView({ behavior: "smooth" });
 }
+
+cargarMisProyectos();
