@@ -10,7 +10,7 @@ const error = document.getElementById("error");
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 //Escuchar el envío del formulario
-form.addEventListener("submit", async function (evento) {
+form.addEventListener("submit", function (evento) {
   evento.preventDefault(); // frena la recarga de la página
   error.style.color = ""; // vuelve al color del CSS (rojo)
 

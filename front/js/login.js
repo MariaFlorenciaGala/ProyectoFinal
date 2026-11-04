@@ -9,7 +9,7 @@ const error = document.getElementById("error");
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 //Escuchar el envío del formulario
-form.addEventListener("submit",async function (evento) {
+form.addEventListener("submit", function (evento) {
   evento.preventDefault(); // frena la recarga de la página
 
   // Leer los valores (trim saca espacios del principio y del final)
