@@ -68,3 +68,20 @@ document.addEventListener("DOMContentLoaded", () => {
             document.querySelector("#perfil-nombre").textContent = "Error al cargar los datos";
         });
 });
+
+// menú superior según la sesión
+    const token = localStorage.getItem("token");
+    const menuLinks = document.querySelector(".menu__links");
+
+    if (token) {
+        // si hay token cambian los botones
+        menuLinks.innerHTML = `
+            <a href="panel.html" class="btn btn--secundario" style="margin-right: 10px;">Mi Panel</a>
+            <button id="btn-salir-index" class="btn">Cerrar Sesión</button>
+        `;
+        // cerrar sesión
+        document.getElementById("btn-salir-index").addEventListener("click", () => {
+            localStorage.clear();
+            location.reload(); 
+        });
+    }
