@@ -137,6 +137,16 @@ a:hover {
   color: #fff;
 }
 
+.menu__links .btn--secundario {
+    color: var(--primario);
+    border-color: var(--primario);
+}
+
+.menu__links .btn--secundario:hover {
+    color: var(--superficie);
+    background-color: var(--primario);
+}
+
 .form{
     display: flex;
     flex-direction: column;
