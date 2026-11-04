@@ -235,3 +235,14 @@ function putProyecto(id, datos) {
     };
     return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
 }
+
+function deleteProyecto(id) {
+    const requestOptions = {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        }
+    };
+    return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
+}

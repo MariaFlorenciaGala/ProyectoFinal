@@ -370,3 +370,68 @@ formProyecto.addEventListener("submit", (e) => {
             }
         });
 });
+
+// variable para los datos sin consultar la api
+let misProyectosActuales = []; 
+
+function cargarMisProyectos() {
+    if (!listaProyectos) return;
+    listaProyectos.innerHTML = "<p>Cargando proyectos...</p>";
+
+    getPortfolioById(usuarioId)
+        .then(usuario => {
+            misProyectosActuales = usuario.proyectos || [];
+
+            if (misProyectosActuales.length === 0) {
+                listaProyectos.innerHTML = "<p>Todavía no agregaste ningún proyecto.</p>";
+                return;
+            }
+
+            // inyección del html de todos los proyectos
+            listaProyectos.innerHTML = misProyectosActuales.map(proy => `
+                <div class="dato__fila" style="margin-bottom: 15px;">
+                    <span class="dato__valor">${proy.nombre} (${proy.etapa.replace('_', ' ')})</span>
+                    <button type="button" class="btn btn--secundario" onclick="editarProyecto(${proy.id})">Editar</button>
+                    <button type="button" class="btn-icono" style="margin-left: 10px;" onclick="borrarProyecto(${proy.id})">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        })
+        .catch(error => {
+            listaProyectos.innerHTML = `<p class="form__error">Error al cargar proyectos: ${error.message}</p>`;
+        });
+}
+
+function borrarProyecto(id) {
+    if (confirm("¿Seguro que querés borrar este proyecto?")) {
+        deleteProyecto(id)
+            .then(() => cargarMisProyectos()) 
+            .catch(error => alert("Error al eliminar: " + error.message));
+    }
+}
+
+function editarProyecto(id) {
+    const proy = misProyectosActuales.find(p => p.id === id);
+    if (!proy) return;
+
+    document.getElementById("proyecto-id").value = proy.id;
+    document.getElementById("proyecto-nombre").value = proy.nombre;
+    document.getElementById("proyecto-descripcion").value = proy.descripcion;
+    document.getElementById("proyecto-etapa").value = proy.etapa;
+
+    marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes ? proy.lenguajes.map(l => l.id) : []);
+    marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias ? proy.tecnologias.map(t => t.id) : []);
+
+    contenedorLinks.innerHTML = "";
+    if (proy.links && proy.links.length > 0) {
+        proy.links.forEach(link => agregarFilaLink(link.tipo, link.url));
+    } else {
+        agregarFilaLink();
+    }
+
+    formProyecto.hidden = false;
+    formProyecto.scrollIntoView({ behavior: "smooth" });
+}
