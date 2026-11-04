@@ -415,6 +415,12 @@ function borrarProyecto(id) {
     }
 }
 
+function marcarOpcionesSeleccionadas(select, ids) {
+    Array.from(select.options).forEach(op => {
+        op.selected = ids.includes(Number(op.value));
+    });
+}
+
 function editarProyecto(id) {
     const proy = misProyectosActuales.find(p => p.id === id);
     if (!proy) return;
