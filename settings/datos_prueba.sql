@@ -41,7 +41,7 @@ INSERT INTO habilidades_tecnologias (id_usuario, id_tecnologia, nivel) VALUES
 -- ==========================================
 INSERT INTO proyectos (id, id_usuario, nombre, descripcion, etapa, fecha_creacion, fecha_fin, fecha_limite) VALUES 
 (1, 1, 'E-commerce Mascotas', 'Tienda online para productos de mascotas', 'produccion', '2026-05-10', '2026-08-15', NULL),
-(2, 1, 'Portfolio SaaS', 'Plataforma para desarrolladores multi-tenant', 'implementacion', '2026-10-01', NULL, '2026-11-09');
+(2, 1, 'Portfolio SaaS', 'Plataforma para desarrolladores multi-tenant', 'finalizado', '2026-10-01', NULL, '2026-11-09');
 
 -- ==========================================
 -- CATÁLOGOS DE PROYECTOS
