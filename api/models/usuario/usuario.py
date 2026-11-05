@@ -1,6 +1,5 @@
 # compara contraseña vs hash
 from werkzeug.security import check_password_hash, generate_password_hash
-from jsonschema import ValidationError
 
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
@@ -66,6 +65,7 @@ class Usuario(ModeloBase):
     
     @classmethod
     def verificar_credenciales(cls, email, password):
+        email = email.strip().lower()
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -106,36 +106,18 @@ class Usuario(ModeloBase):
         cls.set_password(id_usuario, password_nueva)
         
     @classmethod
-    def crear_usuario(cls, datos):
-        valido, mensaje = cls.validar(datos)
-        if not valido:
-            raise ValidationError(mensaje)
-
-        nombre = datos['nombre']
-        email = datos['email']
-
-        password_hasheada = generate_password_hash(datos['password'])
-
+    def registrar(cls, datos):
+        email = datos["email"].strip().lower()
         connection = get_db_connection()
         cursor = connection.cursor()
 
-        try:
-            #Verificamos que el email no esté repetido
-            cursor.execute("SELECT id FROM usuarios WHERE email = %s", (email,))
-            if cursor.fetchone():
-                raise ValueError("El email ya está registrado")
-
-            # ahora si insertamos el usuario nuevo
-            cursor.execute(
-                "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
-                (nombre, email, password_hasheada)
-            )
-
-            connection.commit()
-            return True
-        
-        finally:
-            cursor.close()
-            connection.close()
-
+        cursor.execute(
+            "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
+            (datos["nombre"], email, generate_password_hash(datos["password"]))
+        )
+        nuevo_id = cursor.lastrowid
+        connection.commit()
+        cursor.close()
+        connection.close()
+        return nuevo_id
     
