@@ -1,22 +1,20 @@
-class IdInexistenteError(Exception):
-    def __init__(self, entidad, id_buscado):
-        self.message = f"No se encontró '{entidad}' con el ID proporcionado: {id_buscado}"
-        super().__init__(self.message)
+class ModelosError(Exception):
+    """Excepción base para errores de validación de modelos."""
+    pass
+
+class IdInexistenteError(ModelosError):
+    """Excepción para indicar que el id no existe en la tabla asociada al recurso en la base de datos."""
+    def __init__(self, recurso, id):
+        super().__init__(f"No existe el recurso '{recurso}' con id {id}.")
 
 
-class ColumnaUnicaDuplicadaError(Exception):
-    def __init__(self, columna, valor):
-        self.message = f"El valor '{valor}' ya está registrado para el campo '{columna}'"
-        super().__init__(self.message)
+class ColumnaUnicaDuplicadaError(ModelosError):
+    """Excepción para indicar que se ha intentado insertar un valor duplicado en una columna única."""
+    def __init__(self, campo, valor):
+        super().__init__(f"Ya existe un recurso con el valor '{valor}' en el campo '{campo}'.")
 
 
-class ColumnaNoNulaError(Exception):
-    def __init__(self, columna):
-        self.message = f"El campo '{columna}' es obligatorio y no puede estar vacío"
-        super().__init__(self.message)
-
-
-class PermisoDenegadoError(Exception):
-    def __init__(self, entidad, id_buscado):
-        self.message = f"No tenés permiso para modificar el {entidad} {id_buscado}"
-        super().__init__(self.message)
+class ColumnaNoNulaError(ModelosError):
+    """Excepción para indicar que se ha intentado insertar un valor nulo en una columna que no permite nulos."""
+    def __init__(self, campo):
+        super().__init__(f"El valor en el campo '{campo}' no puede ser nulo.")

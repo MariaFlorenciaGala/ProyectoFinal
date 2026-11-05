@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 from api.services.catalogo_service import sincronizar_catalogo
+from api.manejadores import registrar_manejadores
 
 
 # Leer el archivo .env
@@ -20,15 +21,7 @@ sincronizar_catalogo()
 # Activar CORS para que el frontend pueda llamar a la API
 CORS(app)
 
-# Hacer que los errores 404 y 500 respondan en JSON
-@app.errorhandler(404)
-def no_encontrado(e):
-    return jsonify({"error": "Recurso no encontrado"}), 404
-
-@app.errorhandler(500)
-def error_interno(e):
-    return jsonify({"error": "Error interno del servidor"}), 500
-
+#Errores 404 y 500 los maneja manejadores.py, no hace falta definirlos aquí.
 # Ruta de prueba original
 @app.route('/', methods=["GET"])
 def test():
@@ -58,4 +51,4 @@ app.register_blueprint(portfolio_bp)
 # ==========================================
 # MANEJADORES DE ERRORES GLOBALES
 # ==========================================
-import api.manejadores
+registrar_manejadores(app)

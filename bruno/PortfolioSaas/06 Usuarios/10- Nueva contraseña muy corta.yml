@@ -1,0 +1,31 @@
+info:
+  name: 10- Nueva contraseña muy corta
+  type: http
+  seq: 10
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/auth/password"
+  body:
+    type: json
+    data: |-
+      {
+        "password_actual": "nuevaclave1", 
+        "password_nueva": "nueva"
+      }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

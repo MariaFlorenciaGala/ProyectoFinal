@@ -1,16 +1,13 @@
-from flask import Blueprint, request, jsonify, g
+from flask import Blueprint, request, jsonify
 from api.db.db_config import get_db_connection
-from api.utils.decoradores import token_requerido
+from api.utils.decoradores import requiere_autenticacion
 
 usuarios_bp = Blueprint('usuarios', __name__)
 
 @usuarios_bp.put('/usuarios/<int:id>')
-@token_requerido
-def editar_usuario(id):
-    #validar que el id de la url coincida con el id del token
-    if id != g.usuario_id:
-        # el token es válido pero no pertenece al usuario
-        return jsonify({"error": "Solo podés acceder y editar tu propio perfil"}), 403
+@requiere_autenticacion()
+def editar_usuario(id, identidad):
+    # requiere_autenticacion ya controla que el id de la URL sea el del token (si no, 403)
         
     datos = request.get_json()
     if not datos:
