@@ -1,6 +1,4 @@
-# api/models/base.py
-from jsonschema import validate, ValidationError, FormatChecker
-
+from api.utils.validacion import validar_contra_schema
 
 class ModeloBase:
     # Cada subclase debe definir estos dos atributos:
@@ -25,11 +23,7 @@ class ModeloBase:
 
     @classmethod
     def validar(cls, datos):
-        try:
-            validate(instance=datos, schema=cls.schema, format_checker=FormatChecker())
-            return True, None
-        except ValidationError as error:
-            return False, error.message
+        return validar_contra_schema(datos, cls.schema)
 
     def __init__(self, fila_dict):
         self._id = fila_dict["id"]

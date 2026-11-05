@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, g
 from api.models.proyecto.proyecto import Proyecto
-from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
+from api.utils.excepciones_modelos import IdInexistenteError
 from api.utils.excepciones_request import DatosNoValidosError
 from api.utils.decoradores import token_requerido, validar_json, verificar_propietario
 

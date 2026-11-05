@@ -3,15 +3,9 @@ import os
 import jwt
 from functools import wraps
 from flask import request, g
-from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
-
-from api.utils.excepciones_request import (
-    CuerpoInvalidoError, 
-    DatosNoValidosError,
-    TokenAusenteError, 
-    TokenVencidoError, 
-    TokenInvalidoError
-)
+from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.excepciones_request import CuerpoInvalidoError, DatosNoValidosError
+from api.utils.excepciones_auth import TokenInvalidoError, AccesoDenegadoError
 
 def validar_json(modelo_validar):
     def decorador(func):
@@ -35,7 +29,7 @@ def token_requerido(func):
     def wrapper(*args, **kwargs):
         encabezado = request.headers.get("Authorization", "")
         if not encabezado.startswith("Bearer "):
-            raise TokenAusenteError()
+            raise TokenInvalidoError("Falta el token de autenticación")
         
         token = encabezado.split(" ", 1)[1].strip()
         secreto = os.getenv("JWT_SECRET")
@@ -46,9 +40,9 @@ def token_requerido(func):
             payload = jwt.decode(token, secreto, algorithms=["HS256"])
             g.usuario_id = int(payload["sub"])
         except jwt.ExpiredSignatureError:
-            raise TokenVencidoError()
+            raise TokenInvalidoError("El token ha expirado")
         except (jwt.InvalidTokenError, KeyError, ValueError):
-            raise TokenInvalidoError()
+            raise TokenInvalidoError("Token inválido")
         
         return func(*args, **kwargs)
     return wrapper
@@ -69,7 +63,7 @@ def verificar_propietario(modelo):
                     raise IdInexistenteError("recurso", id_recurso)
                 
                 if recurso["id_usuario"] != g.usuario_id:
-                    raise PermisoDenegadoError("recurso", id_recurso)
+                    raise AccesoDenegadoError()
             return func(*args, **kwargs)
         return wrapper
     return decorador
