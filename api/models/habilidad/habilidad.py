@@ -1,15 +1,12 @@
-from pathlib import Path
-import json
+from api.utils.esquemas import cargar_esquema_json
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
 from api.models.habilidad.habilidad_mapping import COLUMNA_DB
 from api.utils.excepciones_modelos import IdInexistenteError, ColumnaUnicaDuplicadaError
 from api.utils.excepciones_request import DatosNoValidosError
 
-#Cargar schema de habilidad
-SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "habilidad.schema.json"
-with open(SCHEMA_PATH, encoding="utf-8") as f:
-    HABILIDAD_SCHEMA = json.load(f)
+#Cargar schema de habilidad desde utils esquemas
+HABILIDAD_SCHEMA = cargar_esquema_json("habilidad")
 
 # Según el tipo, en qué tabla se guarda y cómo se llama la columna del catálogo
 TABLAS_POR_TIPO = {

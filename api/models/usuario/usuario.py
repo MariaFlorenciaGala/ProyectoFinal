@@ -1,5 +1,4 @@
-import json
-from pathlib import Path
+from api.utils.esquemas import cargar_esquema_json
 # compara contraseña vs hash
 from werkzeug.security import check_password_hash, generate_password_hash
 from jsonschema import validate, ValidationError, FormatChecker
@@ -10,14 +9,8 @@ from api.models.base import ModeloBase
 from api.models.usuario.usuario_mapping import COLUMNA_DB
 from api.utils.excepciones_request import CredencialesInvalidasError
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "usuario.schema.json"
-LOGIN_SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "usuario_login.schema.json"
-
-with open(SCHEMA_PATH, encoding="utf-8") as f:
-    USUARIO_SCHEMA = json.load(f)
-      
-with open(LOGIN_SCHEMA_PATH, encoding="utf-8") as g:
-    LOGIN_USUARIO_SCHEMA = json.load(g)
+USUARIO_SCHEMA = cargar_esquema_json("usuario")
+LOGIN_USUARIO_SCHEMA = cargar_esquema_json("usuario_login")
         
 class Usuario(ModeloBase):
     schema = USUARIO_SCHEMA

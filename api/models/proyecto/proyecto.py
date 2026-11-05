@@ -1,15 +1,12 @@
+from api.utils.esquemas import cargar_esquema_json
 from api.models.base import ModeloBase
 from api.db.db_config import get_db_connection
 from api.models.proyecto.proyecto_mapping import COLUMNA_DB
-import json
-from pathlib import Path
 from api.utils.excepciones_modelos import IdInexistenteError
 from api.utils.excepciones_request import DatosNoValidosError
 
-# Cargar schema
-SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
-with open(SCHEMA_PATH, encoding="utf-8") as f:
-    PROYECTO_SCHEMA = json.load(f)
+# Cargar schema desde  utils esquemas
+PROYECTO_SCHEMA = cargar_esquema_json("proyecto")
 
 class Proyecto(ModeloBase):
     schema = PROYECTO_SCHEMA    
