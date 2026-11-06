@@ -1,5 +1,5 @@
 # compara contraseña vs hash
-from werkzeug.security import check_password_hash, generate_password_hash
+from api.utils.seguridad import verificar_password, hashear_password
 
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
@@ -47,14 +47,12 @@ class Usuario(ModeloBase):
         cursor = connection.cursor()
         cursor.execute(
             "UPDATE usuarios SET password = %s WHERE id = %s", 
-            (generate_password_hash(nueva_password), id_usuario)
+            (hashear_password(nueva_password), id_usuario)
         )
         connection.commit()
         cursor.close()
         connection.close()
         
-     
-    
         
     # Sobrescribe el to_json del padre: le pide su versión y le saca el hash,
     # así nunca sale de la API.
@@ -62,6 +60,7 @@ class Usuario(ModeloBase):
         datos = super().to_json()
         datos.pop("password", None)    
         return datos
+
     
     @classmethod
     def verificar_credenciales(cls, email, password):
@@ -76,7 +75,7 @@ class Usuario(ModeloBase):
         cursor.close()
         connection.close()
 
-        if fila is None or not check_password_hash(fila["password"], password):
+        if fila is None or not verificar_password(fila["password"], password):
             raise CredencialesInvalidasError()
 
         return Usuario(fila)     
@@ -97,10 +96,10 @@ class Usuario(ModeloBase):
         if fila is None:
             raise TokenInvalidoError("La cuenta ya no existe")
 
-        if not check_password_hash(fila["password"], password_actual):
+        if not verificar_password(fila["password"], password_actual):
             raise PasswordActualIncorrectaError()
 
-        if check_password_hash(fila["password"], password_nueva):
+        if verificar_password(fila["password"], password_nueva):
             raise DatosNoValidosError("La nueva contraseña debe ser distinta de la actual")
 
         cls.set_password(id_usuario, password_nueva)
@@ -113,7 +112,7 @@ class Usuario(ModeloBase):
 
         cursor.execute(
             "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
-            (datos["nombre"], email, generate_password_hash(datos["password"]))
+            (datos["nombre"], email, hashear_password(datos["password"]))
         )
         nuevo_id = cursor.lastrowid
         connection.commit()

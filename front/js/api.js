@@ -1,5 +1,5 @@
 const API_URL = "http://127.0.0.1:5000"; // URL base del backend Flask
-const API_EXTERNA_URL = "https://carlosdevuni.pythonanywhere.com/api/v0"; // URL temporal base de la API del profe (expira 05/11)
+
 
 
 // handleResponse — maneja la respuesta de la API, devolviendo JSON o lanzando un error
@@ -40,23 +40,6 @@ function getPortfolio() {
 }
 
 
-
-/*// ================= CATALOGOS EXTERNOS (API del Profes) =======================
-
-function getLenguajes() {
-    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
-    return fetch(API_EXTERNA_URL + '/lenguajes', requestOptions)
-        .then(response => handleResponse(response));
-}
-
-function getTecnologias() {
-    const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
-    return fetch(API_EXTERNA_URL + '/tecnologias', requestOptions)
-        .then(response => handleResponse(response));
-}
-
-
-*/
 
 function getLenguajes() {
     const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
