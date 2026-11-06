@@ -1,5 +1,4 @@
 from flask import Blueprint, jsonify, request
-import requests
 from api.db.db_config import get_db_connection
 
 catalogos_bp = Blueprint('catalogos', __name__)
@@ -63,18 +62,3 @@ def gestionar_tecnologias():
     connection.close()
     
     return jsonify(datos), 200
-
-
-# Puente temporal hacia la API del profe (hasta 05/11)
-@catalogos_bp.route('/catalogo/<tipo>', methods=['GET'])
-def puente_catalogo(tipo):
-    if tipo not in ['lenguajes', 'tecnologias']:
-        return jsonify({"error": "Catálogo no encontrado"}), 404
-
-    url_externa = f"https://carlosdevuni.pythonanywhere.com/api/v0/{tipo}"
-    
-    try:
-        respuesta = requests.get(url_externa, timeout=10)
-        return jsonify(respuesta.json()), respuesta.status_code
-    except requests.exceptions.RequestException:
-        return jsonify({"error": "El servidor del profesor no responde"}), 500
