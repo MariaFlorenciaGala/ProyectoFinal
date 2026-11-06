@@ -360,6 +360,34 @@ main {
     margin-top: 6px;
 }
 
+/* ---------- Estado de conexión (igual al cliente del profe) ---------- */
+.encabezado__estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  background-color: var(--fondo);
+  border: 1px solid var(--borde);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.estado__punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #c9c9c9;
+  display: inline-block;
+}
+
+.estado__punto--ok {
+  background-color: var(--exito);
+}
+
+.estado__punto--error {
+  background-color: var(--error);
+}
+
 /*media querys */
 
 @media (max-width: 768px) {

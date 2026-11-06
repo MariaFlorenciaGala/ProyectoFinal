@@ -9,6 +9,10 @@
   <body>
     <nav class="menu">
       <a class="menu__logo" href="index.html">DevPortfolio</a>
+      <div class="encabezado__estado" id="estado-conexion">
+        <span class="estado__punto" id="estado-punto"></span>
+        <span id="estado-texto">Verificando conexión…</span>
+      </div>
       <div class="menu__links">
         <a href="index.html">Inicio</a>
         <button id="btn-salir" class="btn btn--secundario" type="button">Cerrar sesión</button>
@@ -219,6 +223,7 @@
     </footer>
 
     <script src="js/api.js"></script>
+    <script src="js/conexion.js"></script>
     <script src="js/panel.js"></script>
   </body>
 </html>

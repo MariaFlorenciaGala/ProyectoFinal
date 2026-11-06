@@ -62,6 +62,7 @@ formPerfil.addEventListener("submit", function (evento) {
 
   putUsuario(usuarioId, { nombre: nuevoNombre })
     .then(() => {
+      actualizarEstadoConexion(true); 
       valorNombre.textContent = nuevoNombre;
       saludo.textContent = "Hola, " + nuevoNombre;
       localStorage.setItem("usuario_nombre", nuevoNombre);
@@ -70,6 +71,7 @@ formPerfil.addEventListener("submit", function (evento) {
       verNombre.hidden = false;
     })
     .catch(e => {
+      actualizarEstadoConexion(e.status !== undefined);
       if (e instanceof TypeError && e.status === undefined) {
         errorPerfil.textContent = "No se pudo conectar con el servidor";
       } else {
@@ -141,12 +143,14 @@ formPassword.addEventListener("submit", function (evento) {
 
   putPassword({ password_actual: actual, password_nueva: nueva })
     .then(() => {
+      actualizarEstadoConexion(true);
       formPassword.reset();
       formPassword.hidden = true;
       verPassword.hidden = false;
       exitoPassword.textContent = "¡Listo! Tu contraseña se actualizó.";
     })
     .catch(e => {
+      actualizarEstadoConexion(e.status !== undefined); 
       if (e instanceof TypeError && e.status === undefined) {
         errorPassword.textContent = "No se pudo conectar con el servidor";
       } else if (e.status === 403) {
@@ -181,6 +185,7 @@ if (selectTipo) {
 
         peticion
             .then(datos => {
+                actualizarEstadoConexion(true);
                 selectItem.innerHTML = '<option value="" disabled selected>Elegí un ítem...</option>';
                 selectItem.disabled = false;
                 
@@ -192,6 +197,7 @@ if (selectTipo) {
                 });
             })
             .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
                 console.error("Falló la API del profe:", error);
                 if (errorHabilidad) errorHabilidad.textContent = "Error al cargar el catálogo de Carlos.";
             });
@@ -211,12 +217,14 @@ if (formHabilidad) {
 
         postHabilidad(nuevaHabilidad)
             .then(() => {
+                actualizarEstadoConexion(true);
                 formHabilidad.reset();
                 if (errorHabilidad) errorHabilidad.textContent = "";
                 console.log("Habilidad guardada correctamente.");            
                 cargarMisHabilidades();
              })
             .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
                 if (errorHabilidad) errorHabilidad.textContent = "Error al guardar: " + error.message;
             });
     });
@@ -231,6 +239,7 @@ function cargarMisHabilidades() {
 
     getMisHabilidades()
         .then(habilidades => {
+            actualizarEstadoConexion(true);
             listaHabilidades.innerHTML = "";
 
             if (habilidades.length === 0) {
@@ -274,11 +283,14 @@ function cargarMisHabilidades() {
 
                     putHabilidad(datosActualizacion)
                         .then(() => {
+                            actualizarEstadoConexion(true); 
                             console.log("Nivel actualizado con éxito");
                             cargarMisHabilidades(); //Recargamos par actualizar
                         })
-                        .catch(error => alert("Error al actualizar: " + error.message));
-                });
+                        .catch(error => {
+                            actualizarEstadoConexion(error.status !== undefined);
+                            alert("Error al actualizar: " + error.message);
+                        });                });
 
                 //botón para eliminar (llama al DELETE)
                 const btnEliminar = document.createElement("button");
@@ -296,9 +308,13 @@ function cargarMisHabilidades() {
                     if (confirm("¿Seguro que querés borrar esta habilidad?")) {
                         deleteHabilidad(hab.tipo, hab.id_item_catalogo)
                             .then(() => {
+                                actualizarEstadoConexion(true);
                                 cargarMisHabilidades(); 
                             })
-                            .catch(error => alert("Error al eliminar: " + error.message));
+                            .catch(error => {
+                                actualizarEstadoConexion(error.status !== undefined);
+                                alert("Error al eliminar: " + error.message);
+                            });
                     }
                 });
 
@@ -311,6 +327,7 @@ function cargarMisHabilidades() {
             });
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             listaHabilidades.innerHTML = `<p class="form__error">Error al traer tus datos: ${error.message}</p>`;
         });
 }
@@ -331,22 +348,29 @@ const errorProyecto = document.getElementById("error-proyecto");
 document.addEventListener("DOMContentLoaded", () => {
     getLenguajes()
         .then(lenguajes => {
+            actualizarEstadoConexion(true);
             selectLenguajes.innerHTML = "";
             lenguajes.forEach(l => {
                 selectLenguajes.insertAdjacentHTML('beforeend', `<option value="${l.id}">${l.nombre}</option>`);
             });
         })
-        .catch(error => console.error("Error al cargar lenguajes:", error));
-
+        .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
+            console.error("Error al cargar lenguajes:", error);
+        });
     getTecnologias()
         .then(tecnologias => {
+            actualizarEstadoConexion(true); 
             selectTecnologias.innerHTML = "";
             tecnologias.forEach(t => {
                 selectTecnologias.insertAdjacentHTML('beforeend', `<option value="${t.id}">${t.nombre}</option>`);
             });
         })
-        .catch(error => console.error("Error al cargar tecnologías:", error));
-});
+        .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
+            console.error("Error al cargar tecnologías:", error);
+        });
+    });
 
 // Función para insertar filas de links
 function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
@@ -432,12 +456,14 @@ formProyecto.addEventListener("submit", (e) => {
 
     peticion
         .then(() => {
+            actualizarEstadoConexion(true);
             formProyecto.reset();
             formProyecto.hidden = true;
             alert("Proyecto guardado exitosamente");
             cargarMisProyectos();
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             if (error instanceof TypeError && error.status === undefined) {
                 errorProyecto.textContent = "No se pudo conectar con el servidor";
             } else {
@@ -455,6 +481,7 @@ function cargarMisProyectos() {
 
     getPortfolioById(usuarioId)
         .then(usuario => {
+            actualizarEstadoConexion(true);
             misProyectosActuales = usuario.proyectos || [];
 
             if (misProyectosActuales.length === 0) {
@@ -476,6 +503,7 @@ function cargarMisProyectos() {
             `).join('');
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             listaProyectos.innerHTML = `<p class="form__error">Error al cargar proyectos: ${error.message}</p>`;
         });
 }
@@ -483,8 +511,14 @@ function cargarMisProyectos() {
 function borrarProyecto(id) {
     if (confirm("¿Seguro que querés borrar este proyecto?")) {
         deleteProyecto(id)
-            .then(() => cargarMisProyectos()) 
-            .catch(error => alert("Error al eliminar: " + error.message));
+            .then(() => {
+                actualizarEstadoConexion(true);
+                cargarMisProyectos();
+            })
+            .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
+                alert("Error al eliminar: " + error.message);
+            });
     }
 }
 

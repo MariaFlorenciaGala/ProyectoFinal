@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     getPortfolio()
         .then(devs => {
+            actualizarEstadoConexion(true);
             for (const d of devs) {
                 const a = document.createElement("a");
                 a.className = "tarjeta"; 
@@ -17,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             console.error("Error al cargar la lista de desarrolladores:", error);
             contenedor.textContent = "No se pudieron cargar los portfolios en este momento.";
         });
