@@ -121,3 +121,17 @@ class Usuario(ModeloBase):
         connection.close()
         return nuevo_id
     
+    
+    @classmethod
+    def buscar_por_email(cls, email):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
+        fila = cursor.fetchone()
+        cursor.close()
+        connection.close()
+
+        if fila:
+            return Usuario(fila)
+        return None  
+    
