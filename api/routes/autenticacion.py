@@ -19,14 +19,12 @@ def registrar_usuario(datos):
     return jsonify({"mensaje": "Usuario registrado con éxito"}), 201
     
        
+import traceback # agregá este import arriba de todo o justo antes de la función
+
 # ---------- Login ----------
-@auth_bp.route('/login', methods=['POST'])          # URL final: /auth/login
+@auth_bp.route('/login', methods=['POST'])
+@validar_json(Usuario.validar_login)
 def login(datos):
-    auth = request.authorization
-    if not auth or not auth.username or not auth.password:
-        return jsonify({"error": "Faltan credenciales (Basic Auth)"}), 401
-    
-    # La ruta ahora llama al servicio "auth_service" para iniciar la sesión
     respuesta = auth_service.iniciar_sesion(datos["email"], datos["password"])
     return jsonify(respuesta), 200
     

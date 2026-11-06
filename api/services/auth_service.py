@@ -5,25 +5,20 @@ from api.utils.excepciones_auth import CredencialesInvalidasError, TokenInvalido
 from api.utils.excepciones_request import DatosNoValidosError
 
 def iniciar_sesion(email, password):
-    email = email.strip().lower()
-    
-    # Busca solo los datos necesarios en la BD
-    usuario = Usuario.buscar_por_email(email) 
-    
-    if usuario is None:
-        raise CredencialesInvalidasError()
-        
-    if not verificar_password(usuario.password, password):
-        raise CredencialesInvalidasError()
+    # Usamos el método nativo que busca y valida la contraseña de una vez
+    usuario = Usuario.verificar_credenciales(email, password)
 
-    token, expira_en = servicio_token.generar_token(usuario.id)
+    usuario_data = usuario.to_json() #convertimos el objeto usuario en un diccionario para poder enviarlo en la respuesta
+
+    token, expira_en = servicio_token.generar_token(usuario_data["id"])
 
     return {
         "token": token,
         "tipoToken": "Bearer",
         "expiraEn": expira_en,
-        "usuario": usuario.to_json(),
+        "usuario": usuario_data
     }
+
 
 def cambiar_password(usuario_id, password_actual, password_nueva):
     fila = Usuario.get_password_por_id(usuario_id)
