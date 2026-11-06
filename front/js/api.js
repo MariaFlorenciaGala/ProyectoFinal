@@ -219,3 +219,18 @@ function deleteProyecto(id) {
     };
     return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
 }
+// =========================================================
+// PUT /auth/password — cambiar la contraseña del usuario logueado
+// =========================================================
+function putPassword(datos) {
+    const requestOptions = {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        },
+        body: JSON.stringify(datos)
+    };
+    return fetch(API_URL + '/auth/password', requestOptions)
+        .then(response => handleResponse(response));
+}

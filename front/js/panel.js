@@ -86,6 +86,77 @@ btnSalir.addEventListener("click",function(){
     location.href = "index.html";
 })
 
+// ================ Cambio de contraseña ===============================
+const verPassword = document.getElementById("ver-password");
+const formPassword = document.getElementById("form-password");
+const inputActual = document.getElementById("password-actual");
+const inputNueva = document.getElementById("password-nueva");
+const inputRepetir = document.getElementById("password-repetir");
+const errorPassword = document.getElementById("error-password");
+const exitoPassword = document.getElementById("exito-password");
+
+// Lápiz: abre el formulario vacío
+document.getElementById("btn-cambiar-password").addEventListener("click", function () {
+  formPassword.reset();
+  errorPassword.textContent = "";
+  exitoPassword.textContent = "";
+  verPassword.hidden = true;
+  formPassword.hidden = false;
+  inputActual.focus();
+});
+
+// Cancelar: cierra sin guardar
+document.getElementById("btn-cancelar-password").addEventListener("click", function () {
+  formPassword.hidden = true;
+  verPassword.hidden = false;
+  errorPassword.textContent = "";
+});
+
+// Guardar
+formPassword.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  errorPassword.textContent = "";
+  exitoPassword.textContent = "";
+
+  const actual = inputActual.value;
+  const nueva = inputNueva.value;
+  const repetir = inputRepetir.value;
+
+  if (actual === "" || nueva === "" || repetir === "") {
+    errorPassword.textContent = "Completá los tres campos";
+    return;
+  }
+  if (nueva.length < 8) {
+    errorPassword.textContent = "La contraseña nueva debe tener al menos 8 caracteres";
+    return;
+  }
+  if (nueva !== repetir) {
+    errorPassword.textContent = "Las contraseñas nuevas no coinciden";
+    return;
+  }
+  if (nueva === actual) {
+    errorPassword.textContent = "La contraseña nueva tiene que ser distinta de la actual";
+    return;
+  }
+
+  putPassword({ password_actual: actual, password_nueva: nueva })
+    .then(() => {
+      formPassword.reset();
+      formPassword.hidden = true;
+      verPassword.hidden = false;
+      exitoPassword.textContent = "¡Listo! Tu contraseña se actualizó.";
+    })
+    .catch(e => {
+      if (e instanceof TypeError && e.status === undefined) {
+        errorPassword.textContent = "No se pudo conectar con el servidor";
+      } else if (e.status === 403) {
+        errorPassword.textContent = "La contraseña actual no es correcta";
+      } else {
+        errorPassword.textContent = e.message;
+      }
+    });
+});
+
 // ================ Habilidades =======================================
 
 
