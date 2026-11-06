@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from api.db.db_config import get_db_connection
+from api.models.usuario.usuario import Usuario
 from api.utils.decoradores import requiere_autenticacion
 
 usuarios_bp = Blueprint('usuarios', __name__)
@@ -52,3 +53,4 @@ def editar_usuario(id, identidad):
     finally:
         cursor.close()
         connection.close()
+  
