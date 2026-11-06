@@ -285,6 +285,8 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
                 <option value="repositorio" ${tipoSeleccionado === 'repositorio' ? 'selected' : ''}>Repositorio</option>
                 <option value="demo" ${tipoSeleccionado === 'demo' ? 'selected' : ''}>Demo</option>
                 <option value="documentacion" ${tipoSeleccionado === 'documentacion' ? 'selected' : ''}>Documentación</option>
+                <option value="video" ${tipoSeleccionado === 'video' ? 'selected' : ''}>Video</option>
+                <option value="otro" ${tipoSeleccionado === 'otro' ? 'selected' : ''}>Otro</option>
             </select>
             <input type="url" class="link-url" placeholder="https://..." style="flex-grow: 1;" value="${urlIngresada}">
             <button type="button" class="btn-eliminar-link btn btn--peligro">X</button>
