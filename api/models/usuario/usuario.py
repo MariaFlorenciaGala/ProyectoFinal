@@ -57,9 +57,8 @@ class Usuario(ModeloBase):
     # Sobrescribe el to_json del padre: le pide su versión y le saca el hash,
     # así nunca sale de la API.
     def to_json(self):   
-        datos = super().to_json()
-        datos.pop("password", None)    
-        return datos
+        #ya no nececitamos el .pop("passworsd") porque lo implementamos en base.py    
+        return super().to_json()
 
     
     @classmethod
