@@ -1,7 +1,7 @@
 info:
-  name: 4- Login OK
+  name: 6- Login con email inexistente
   type: http
-  seq: 5
+  seq: 7
 
 http:
   method: POST
@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "email": "ana@ejemplo.com",
+        "email": "nadie@ejemplo.com",
         "password": "12345678"
       }
   auth: inherit
@@ -19,18 +19,10 @@ runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: "200"
-    - expression: res.body.token
-      operator: isString
-  actions:
-    - type: set-variable
-      phase: after-response
-      selector:
-        expression: res.body.token
-        method: jsonq
-      variable:
-        name: token
-        scope: runtime
+      value: "401"
+    - expression: res.body.message
+      operator: eq
+      value: Credenciales inválidas
 
 settings:
   encodeUrl: true

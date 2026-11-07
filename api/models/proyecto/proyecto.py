@@ -1,18 +1,29 @@
+from api.utils.esquemas import cargar_esquema_json
 from api.models.base import ModeloBase
 from api.db.db_config import get_db_connection
 from api.models.proyecto.proyecto_mapping import COLUMNA_DB
-import json
-from pathlib import Path
-from api.utils.excepciones_modelos import IdInexistenteError, PermisoDenegadoError
+from api.utils.excepciones_modelos import IdInexistenteError
+from api.utils.excepciones_request import DatosNoValidosError
 
-# Cargar schema
-SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "proyecto.schema.json"
-with open(SCHEMA_PATH, encoding="utf-8") as f:
-    PROYECTO_SCHEMA = json.load(f)
+# Cargar schema desde  utils esquemas
+PROYECTO_SCHEMA = cargar_esquema_json("proyecto")
 
 class Proyecto(ModeloBase):
     schema = PROYECTO_SCHEMA    
     _columna_de = COLUMNA_DB
+
+    # Valida que todos los ids existan en el catálogo ANTES de guardar.
+    # Si falta alguno, lanza DatosNoValidosError (→ 400) diciendo cuáles.
+    @staticmethod
+    def _validar_ids_catalogo(cursor, tabla, ids, nombre):
+        if not ids:
+            return
+        marcadores = ", ".join(["%s"] * len(ids))
+        cursor.execute(f"SELECT id FROM {tabla} WHERE id IN ({marcadores})", ids)
+        encontrados = {fila["id"] for fila in cursor.fetchall()}
+        faltantes = set(ids) - encontrados
+        if faltantes:
+            raise DatosNoValidosError(f"No existen en el catálogo de {nombre}: {sorted(faltantes)}")
 
     @classmethod
     def post_proyecto(cls, datos):
@@ -20,6 +31,10 @@ class Proyecto(ModeloBase):
         cursor = connection.cursor(dictionary=True)
         
         try:
+            # Antes de guardar nada, chequear que los lenguajes y tecnologías existan
+            cls._validar_ids_catalogo(cursor, "lenguajes", datos.get("lenguajes_ids"), "lenguajes")
+            cls._validar_ids_catalogo(cursor, "tecnologias", datos.get("tecnologias_ids"), "tecnologías")
+
             # Insertar el registro principal en proyectos
             columnas_principales = ['id_usuario', 'nombre', 'descripcion', 'etapa', 'fecha_creacion', 'fecha_fin', 'fecha_limite']
             valores_principales = [datos.get(col) for col in columnas_principales]
@@ -63,7 +78,11 @@ class Proyecto(ModeloBase):
             cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_nuevo_proyecto,))
             proyecto_creado = cursor.fetchone()
             return proyecto_creado
-            
+
+        except DatosNoValidosError as e:
+            # Si es un error de validación, hacemos rollback pero levantamos la misma excepción
+            connection.rollback()
+            raise e    
         except Exception as e:
             # Si algo falla se revierte todo y se lanza exepción 
             connection.rollback()
@@ -99,25 +118,12 @@ class Proyecto(ModeloBase):
         finally:
             cursor.close()
             connection.close()
-    
-    # Verifica que el proyecto exista (404) y que sea del usuario logueado (403)
-    @staticmethod
-    def _verificar_dueno(cursor, id_proyecto, usuario_id):
-        cursor.execute("SELECT id_usuario FROM proyectos WHERE id = %s", (id_proyecto,))
-        fila = cursor.fetchone()
-
-        if fila is None:
-            raise IdInexistenteError("Proyecto", id_proyecto)
-
-        if fila["id_usuario"] != usuario_id:
-            raise PermisoDenegadoError("proyecto", id_proyecto)
         
     @classmethod
-    def eliminar(cls, id_proyecto, usuario_id):
+    def eliminar(cls, id_proyecto):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
-        try:
-            cls._verificar_dueno(cursor, id_proyecto, usuario_id)           
+        try:     
             cursor.execute("DELETE FROM proyectos WHERE id = %s", (id_proyecto,))
             connection.commit()
             
@@ -129,12 +135,15 @@ class Proyecto(ModeloBase):
             connection.close()
             
     @classmethod
-    def actualizar(cls, id_proyecto, datos, usuario_id):
+    def actualizar(cls, id_proyecto, datos):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
         try:
-            cls._verificar_dueno(cursor, id_proyecto, usuario_id)
+            # Antes de guardar nada, chequear que los lenguajes y tecnologías existan
+            cls._validar_ids_catalogo(cursor, "lenguajes", datos.get("lenguajes_ids"), "lenguajes")
+            cls._validar_ids_catalogo(cursor, "tecnologias", datos.get("tecnologias_ids"), "tecnologías") 
+            
             # actualiza la tabla principal
             columnas = ['nombre', 'descripcion', 'etapa', 'fecha_fin', 'fecha_limite']
             valores = [datos.get(col) for col in columnas]
@@ -177,7 +186,12 @@ class Proyecto(ModeloBase):
             cursor.execute("SELECT * FROM proyectos WHERE id = %s", (id_proyecto,))
             return cursor.fetchone()
             
+        except DatosNoValidosError as e:
+            # Si es un error de validación, hacemos rollback pero levantamos la misma excepción
+            connection.rollback()
+            raise e    
         except Exception as e:
+            # Si algo falla se revierte todo y se lanza exepción 
             connection.rollback()
             raise e
             

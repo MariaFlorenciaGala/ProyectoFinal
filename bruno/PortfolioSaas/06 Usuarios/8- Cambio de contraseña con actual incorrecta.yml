@@ -1,0 +1,31 @@
+info:
+  name: 8- Cambio de contraseña con actual incorrecta
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/auth/password"
+  body:
+    type: json
+    data: |-
+      {
+        "password_actual": "incorrecta", 
+        "password_nueva": "nuevaclave1"
+      }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

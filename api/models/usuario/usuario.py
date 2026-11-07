@@ -1,48 +1,69 @@
-import json
-from pathlib import Path
 # compara contraseña vs hash
-from werkzeug.security import check_password_hash, generate_password_hash
-from jsonschema import validate, ValidationError, FormatChecker
-
+from api.utils.seguridad import verificar_password, hashear_password
 
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
 from api.models.usuario.usuario_mapping import COLUMNA_DB
-from api.utils.excepciones_request import CredencialesInvalidasError
+from api.utils.excepciones_request import DatosNoValidosError
+from api.utils.excepciones_auth import CredencialesInvalidasError, TokenInvalidoError, PasswordActualIncorrectaError
+from api.utils.esquemas import cargar_esquema_json
+from api.utils.validacion import validar_contra_schema
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "usuario.schema.json"
-LOGIN_SCHEMA_PATH = Path(__file__).resolve().parent.parent.parent / "schemas" / "usuario_login.schema.json"
 
-with open(SCHEMA_PATH, encoding="utf-8") as f:
-    USUARIO_SCHEMA = json.load(f)
-      
-with open(LOGIN_SCHEMA_PATH, encoding="utf-8") as g:
-    LOGIN_USUARIO_SCHEMA = json.load(g)
+USUARIO_SCHEMA = cargar_esquema_json("usuario")
+LOGIN_USUARIO_SCHEMA = cargar_esquema_json("usuario_login")
+CAMBIO_PASSWORD_SCHEMA = cargar_esquema_json("cambio_password")
+
         
 class Usuario(ModeloBase):
     schema = USUARIO_SCHEMA
-    #No sé por que es _de pero el modelo base dice asi por eso lo dejo asi
     _columna_de = COLUMNA_DB   
         
     @classmethod
     def validar_login(cls, datos):
-        try:
-            validate(instance=datos, 
-                     schema=LOGIN_USUARIO_SCHEMA, 
-                     format_checker=FormatChecker())
-            return True, None
-        except ValidationError as error:
-            return False, error.message
+        return validar_contra_schema(datos, LOGIN_USUARIO_SCHEMA)
+    
+    #-------------Cambio de contraseña----------------
+    @classmethod
+    def validar_cambio_password(cls,datos):
+        return validar_contra_schema(datos, CAMBIO_PASSWORD_SCHEMA)
+    
+    @classmethod
+    def get_password_por_id(cls,id_usuario):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT password FROM usuarios WHERE id = %s",
+            (id_usuario,)
+        )
+        fila = cursor.fetchone()
+        cursor.close()
+        connection.close()
+        return fila 
+    
+    @classmethod
+    def set_password(cls, id_usuario, nueva_password):
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "UPDATE usuarios SET password = %s WHERE id = %s", 
+            (hashear_password(nueva_password), id_usuario)
+        )
+        connection.commit()
+        cursor.close()
+        connection.close()
+        
         
     # Sobrescribe el to_json del padre: le pide su versión y le saca el hash,
     # así nunca sale de la API.
     def to_json(self):   
-        datos = super().to_json()
-        datos.pop("password", None)    
-        return datos
+        #ya no nececitamos el .pop("passworsd") porque lo implementamos en base.py    
+        return super().to_json()
+
     
     @classmethod
     def verificar_credenciales(cls, email, password):
+        email = email.strip().lower()
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -53,7 +74,7 @@ class Usuario(ModeloBase):
         cursor.close()
         connection.close()
 
-        if fila is None or not check_password_hash(fila["password"], password):
+        if fila is None or not verificar_password(fila["password"], password):
             raise CredencialesInvalidasError()
 
         return Usuario(fila)     
@@ -67,37 +88,48 @@ class Usuario(ModeloBase):
         cursor.close()
         connection.close()
         return datos
-
+    
     @classmethod
-    def crear_usuario(cls, datos):
-        valido, mensaje = cls.validar(datos)
-        if not valido:
-            raise ValidationError(mensaje)
+    def cambiar_password(cls, id_usuario, password_actual, password_nueva):
+        fila = cls.get_password_por_id(id_usuario)
+        if fila is None:
+            raise TokenInvalidoError("La cuenta ya no existe")
 
-        nombre = datos['nombre']
-        email = datos['email']
+        if not verificar_password(fila["password"], password_actual):
+            raise PasswordActualIncorrectaError()
 
-        password_hasheada = generate_password_hash(datos['password'])
+        if verificar_password(fila["password"], password_nueva):
+            raise DatosNoValidosError("La nueva contraseña debe ser distinta de la actual")
 
+        cls.set_password(id_usuario, password_nueva)
+        
+    @classmethod
+    def registrar(cls, datos):
+        email = datos["email"].strip().lower()
         connection = get_db_connection()
         cursor = connection.cursor()
 
-        try:
-            #Verificamos que el email no esté repetido
-            cursor.execute("SELECT id FROM usuarios WHERE email = %s", (email,))
-            if cursor.fetchone():
-                raise ValueError("El email ya está registrado")
+        cursor.execute(
+            "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
+            (datos["nombre"], email, hashear_password(datos["password"]))
+        )
+        nuevo_id = cursor.lastrowid
+        connection.commit()
+        cursor.close()
+        connection.close()
+        return nuevo_id
+    
+    
+    @classmethod
+    def buscar_por_email(cls, email):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
+        fila = cursor.fetchone()
+        cursor.close()
+        connection.close()
 
-            # ahora si insertamos el usuario nuevo
-            cursor.execute(
-                "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
-                (nombre, email, password_hasheada)
-            )
-
-            connection.commit()
-            return True
-        
-        finally:
-            cursor.close()
-            connection.close()
-
+        if fila:
+            return Usuario(fila)
+        return None  
+    

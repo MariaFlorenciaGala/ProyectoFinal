@@ -1,7 +1,7 @@
 info:
   name: 5- Login contraseña equivocada
   type: http
-  seq: 5
+  seq: 6
 
 http:
   method: POST
@@ -20,9 +20,9 @@ runtime:
     - expression: res.status
       operator: eq
       value: "401"
-    - expression: res.body.error
+    - expression: res.body.message
       operator: eq
-      value: Email o contraseña incorrectos
+      value: Credenciales inválidas
 
 settings:
   encodeUrl: true

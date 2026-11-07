@@ -5,20 +5,24 @@ USE portfolio;
 -- ==========================================
 -- Contraseña para ambos: 12345678 (hash simulado de werkzeug)
 INSERT INTO usuarios (id, nombre, email, password) VALUES 
-(1, 'Ana', 'ana@ejemplo.com', 'scrypt:32768:8:1$simulacion$hash12345678'),
-(2, 'Luis', 'luis@ejemplo.com', 'scrypt:32768:8:1$simulacion$hash12345678');
+(1, 'Ana', 'ana@ejemplo.com', 'scrypt:32768:8:1$C4vUZB292BFYFun6$623cae0c900b326251b15806ceae9596f692fd931cc16dc6f89f3fdfdce6cd0133c32addb0962448e4ad8e915971b743161dfe6741e1ce64f17e63db2b3901ad'),
+(2, 'Luis', 'luis@ejemplo.com', 'scrypt:32768:8:1$C4vUZB292BFYFun6$623cae0c900b326251b15806ceae9596f692fd931cc16dc6f89f3fdfdce6cd0133c32addb0962448e4ad8e915971b743161dfe6741e1ce64f17e63db2b3901ad');
 
 -- ==========================================
 -- CATÁLOGOS LOCALES (Simulando API del profe)
 -- ==========================================
 INSERT INTO lenguajes (id, nombre) VALUES 
 (1, 'Python'),
-(2, 'JavaScript');
+(2, 'JavaScript'),
+(3, 'C++'),
+(4, 'Ruby');
 
 INSERT INTO tecnologias (id, nombre, categoria) VALUES 
 (1, 'React', 'framework'),
 (2, 'PostgreSQL', 'base de datos'),
-(3, 'Git', 'herramienta');
+(3, 'Git', 'herramienta'),
+(4, 'Docker', 'herramienta'),
+(5, 'Django', 'framework');
 
 -- ==========================================
 -- HABILIDADES DEL USUARIO
@@ -37,7 +41,7 @@ INSERT INTO habilidades_tecnologias (id_usuario, id_tecnologia, nivel) VALUES
 -- ==========================================
 INSERT INTO proyectos (id, id_usuario, nombre, descripcion, etapa, fecha_creacion, fecha_fin, fecha_limite) VALUES 
 (1, 1, 'E-commerce Mascotas', 'Tienda online para productos de mascotas', 'produccion', '2026-05-10', '2026-08-15', NULL),
-(2, 1, 'Portfolio SaaS', 'Plataforma para desarrolladores multi-tenant', 'implementacion', '2026-10-01', NULL, '2026-11-09');
+(2, 1, 'Portfolio SaaS', 'Plataforma para desarrolladores multi-tenant', 'finalizado', '2026-10-01', NULL, '2026-11-09');
 
 -- ==========================================
 -- CATÁLOGOS DE PROYECTOS
@@ -52,7 +56,8 @@ INSERT INTO proyecto_lenguajes (id_proyecto, id_lenguaje) VALUES
 INSERT INTO proyecto_tecnologias (id_proyecto, id_tecnologia) VALUES 
 (1, 1), -- React en E-commerce
 (2, 2), -- PostgreSQL en Portfolio
-(2, 3); -- Git en Portfolio
+(2, 3), -- Git en Portfolio
+(2, 4); -- Docker en Portfolio
 
 -- ==========================================
 -- LINKS DE LOS PROYECTOS
@@ -60,7 +65,9 @@ INSERT INTO proyecto_tecnologias (id_proyecto, id_tecnologia) VALUES
 INSERT INTO links (id_proyecto, tipo, url) VALUES 
 (1, 'repositorio', 'https://github.com/ana/ecommerce'),
 (1, 'demo', 'https://ecommerce-mascotas.ejemplo.com'),
-(2, 'repositorio', 'https://github.com/ana/portfolio-saas');
+(2, 'repositorio', 'https://github.com/ana/portfolio-saas'),
+(2, 'documentacion', 'https://github.com/ana/portfolio-saas/docs'),
+(2, 'demo', 'https://portfolio-saas.ejemplo.com');
 
 -- ==========================================
 -- CONSULTAS DE PRUEBA (JOINs)

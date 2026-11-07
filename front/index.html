@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Directorio de desarrolladores del Portfolio SaaS. Explorá los perfiles, habilidades técnicas y proyectos de nuestros profesionales.">
+    <meta name="author" content="Florencia Gala, Antonela Sánchez, Sergio Yáñez">
+    <title>Desarrolladores - Portfolio SaaS</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="menu">
+        <div class="menu__logo">Portfolio SaaS</div>
+        <div class="encabezado__estado" id="estado-conexion">
+        <span class="estado__punto" id="estado-punto"></span>
+        <span id="estado-texto">Verificando conexión…</span>
+    </div>
+        <nav class="menu__links">
+            <a href="login.html" class="btn">Iniciar Sesión</a>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        <h1>Listado de Desarrolladores</h1>
+        <div id="lista"></div>
+    </main>
+
+<footer class="pie">
+  <div class="pie__contenido">
+    <img class="pie__logo" src="img/logo-upso.png" alt="Logo de la Universidad Provincial del Sudoeste">
+    <div class="pie__texto">
+      <p class="pie__titulo">Proyecto Integrador Final - UPSO 2026</p>
+      <p>Portfolio de proyectos y desarrolladores</p>
+      <p>Hecho con <span class="pie__corazon" aria-label="amor">♥</span> por Antonela Sánchez, M. Florencia Gala y Sergio Yañez</p>
+    </div>
+  </div>
+</footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/conexion.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>

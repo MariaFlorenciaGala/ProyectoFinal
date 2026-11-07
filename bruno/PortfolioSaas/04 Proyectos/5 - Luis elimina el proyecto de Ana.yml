@@ -1,7 +1,7 @@
 info:
   name: 5 - Luis elimina el proyecto de Ana
   type: http
-  seq: 5
+  seq: 11
 
 http:
   method: DELETE
