@@ -30,21 +30,7 @@ function handleResponse(response) {
 }
 
 
-// GET /portfolio — obtener todos los desarrolladores 
-// ..................................................
-function getPortfolio() {
-    const requestOptions = {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json'
-        }
-    };
-
-    return fetch(API_URL + '/portfolio', requestOptions)
-        .then(response => handleResponse(response));
-}
-
-
+//================================= CATALOGO ==============================
 
 function getLenguajes() {
     const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
@@ -55,10 +41,11 @@ function getLenguajes() {
 
 function getTecnologias() {
     const requestOptions = { method: 'GET', headers: { 'Accept': 'application/json' } };
-    // Ahora apunta a tu puente Flask local
+    // apunta al Flask local
     return fetch(API_URL + '/tecnologias', requestOptions)
         .then(response => handleResponse(response));
 }
+
 
 //================================= HABILIDADES ============================
 
@@ -76,7 +63,6 @@ function getMisHabilidades() {
 }
 
 // POST /habilidades — crear una habilidad
-// ........................................
 function postHabilidad(habilidad) {
     const requestOptions = {
         method: 'POST',
@@ -95,7 +81,6 @@ function postHabilidad(habilidad) {
 
 
 // PUT /habilidades — actualizar el nivel de una habilidad
-// ..............................................................
 function putHabilidad(datosHabilidad) {
     const requestOptions = {
         method: 'PUT',
@@ -112,7 +97,6 @@ function putHabilidad(datosHabilidad) {
 
 
 // DELETE /habilidades/{id} — eliminar una habilidad
-// ................................................................
 function deleteHabilidad(tipo, id_item_catalogo) {
     const requestOptions = {
         method: 'DELETE',
@@ -126,10 +110,37 @@ function deleteHabilidad(tipo, id_item_catalogo) {
 }
 
 
+// =============================== PORTFOLIO ===================================
 
-// =========================================================
+// GET /portfolio — obtener todos los desarrolladores 
+function getPortfolio() {
+    const requestOptions = {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json'
+        }
+    };
+
+    return fetch(API_URL + '/portfolio', requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+// GET /portfolio/{id} — obtener un perfil específico
+function getPortfolioById(id) {
+    const requestOptions = {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+    };
+    return fetch(API_URL + '/portfolio/' + id, requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+
+// =================================== LOGIN ==================================
+
 // POST /auth/login — iniciar sesión
-// =========================================================
 function postLogin(credenciales) {
     const requestOptions = {
         method: 'POST',
@@ -141,9 +152,24 @@ function postLogin(credenciales) {
         .then(response => handleResponse(response));
 }
 
-// =========================================================
+
+
+// ============================== CRUD PERFILES ================================
+
+// GET /usuarios/{id} — obtener datos privados del perfil del usuario (requiere el token)
+function getUsuario(id) {
+    const requestOptions = {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        }
+    };
+    return fetch(API_URL + '/usuarios/' + id, requestOptions)
+        .then(response => handleResponse(response));
+}
+
 // POST /auth/registro — crear nuevo usuario
-// =========================================================
 function postRegistro(usuario) {
     const requestOptions = {
         method: 'POST',
@@ -155,21 +181,8 @@ function postRegistro(usuario) {
         .then(response => handleResponse(response));
 }
 
-// =========================================================
-// GET /portfolio/{id} — obtener un perfil específico
-// =========================================================
-function getPortfolioById(id) {
-    const requestOptions = {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' }
-    };
-    return fetch(API_URL + '/portfolio/' + id, requestOptions)
-        .then(response => handleResponse(response));
-}
 
-// =========================================================
 // PUT /usuarios/{id} — actualizar datos del usuario
-// =========================================================
 function putUsuario(id, datos) {
     const requestOptions = {
         method: 'PUT',
@@ -182,6 +195,24 @@ function putUsuario(id, datos) {
     return fetch(API_URL + '/usuarios/' + id, requestOptions)
         .then(response => handleResponse(response));
 }
+
+
+// DELETE /usuarios/{id} — eliminar la cuenta del usuario
+function deleteUsuario(id) {
+    const requestOptions = {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        }
+    };
+    return fetch(API_URL + '/usuarios/' + id, requestOptions)
+        .then(response => handleResponse(response));
+}
+
+
+
+// ================================== PROYECTOS ==================================
 
 function postProyecto(datos) {
     const requestOptions = {
@@ -196,6 +227,7 @@ function postProyecto(datos) {
     return fetch(API_URL + '/proyectos', requestOptions).then(handleResponse);
 }
 
+
 function putProyecto(id, datos) {
     const requestOptions = {
         method: 'PUT',
@@ -209,6 +241,7 @@ function putProyecto(id, datos) {
     return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
 }
 
+
 function deleteProyecto(id) {
     const requestOptions = {
         method: 'DELETE',
@@ -219,9 +252,12 @@ function deleteProyecto(id) {
     };
     return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
 }
-// =========================================================
+
+
+
+// =================================== CONTRASEÑA =========================================
+
 // PUT /auth/password — cambiar la contraseña del usuario logueado
-// =========================================================
 function putPassword(datos) {
     const requestOptions = {
         method: 'PUT',
