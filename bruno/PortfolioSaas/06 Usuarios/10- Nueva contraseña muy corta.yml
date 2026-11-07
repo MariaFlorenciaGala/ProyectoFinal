@@ -1,7 +1,7 @@
 info:
   name: 10- Nueva contraseña muy corta
   type: http
-  seq: 10
+  seq: 11
 
 http:
   method: PUT

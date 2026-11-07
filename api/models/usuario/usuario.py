@@ -1,6 +1,5 @@
-# compara contraseña vs hash
+from api.utils.excepciones_modelos import IdInexistenteError
 from api.utils.seguridad import verificar_password, hashear_password
-
 from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
 from api.models.usuario.usuario_mapping import COLUMNA_DB
@@ -22,8 +21,10 @@ class Usuario(ModeloBase):
     @classmethod
     def validar_login(cls, datos):
         return validar_contra_schema(datos, LOGIN_USUARIO_SCHEMA)
+
     
-    #-------------Cambio de contraseña----------------
+    #------------- Cambio de contraseña ----------------
+
     @classmethod
     def validar_cambio_password(cls,datos):
         return validar_contra_schema(datos, CAMBIO_PASSWORD_SCHEMA)
@@ -69,25 +70,18 @@ class Usuario(ModeloBase):
         
         cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
         
-        fila = cursor.fetchone()
+        datos_obtenidos = cursor.fetchone()
         
         cursor.close()
         connection.close()
 
-        if fila is None or not verificar_password(fila["password"], password):
+        if datos_obtenidos is None or not verificar_password(datos_obtenidos["password"], password):
             raise CredencialesInvalidasError()
 
-        return Usuario(fila)     
-    
-    @classmethod
-    def get_usuarios_publicos(cls):         
-        connection = get_db_connection()
-        cursor = connection.cursor(dictionary=True) 
-        cursor.execute("SELECT id, nombre FROM usuarios ORDER BY nombre")
-        datos = cursor.fetchall()
-        cursor.close()
-        connection.close()
-        return datos
+        return Usuario(datos_obtenidos)     
+
+
+
     
     @classmethod
     def cambiar_password(cls, id_usuario, password_actual, password_nueva):
@@ -102,7 +96,11 @@ class Usuario(ModeloBase):
             raise DatosNoValidosError("La nueva contraseña debe ser distinta de la actual")
 
         cls.set_password(id_usuario, password_nueva)
-        
+
+
+
+     # -------------------------- CRUD --------------------------
+
     @classmethod
     def registrar(cls, datos):
         email = datos["email"].strip().lower()
@@ -111,25 +109,121 @@ class Usuario(ModeloBase):
 
         cursor.execute(
             "INSERT INTO usuarios (nombre, email, password) VALUES (%s, %s, %s)",
-            (datos["nombre"], email, hashear_password(datos["password"]))
-        )
+            (datos["nombre"], email, hashear_password(datos["password"])))
+        
         nuevo_id = cursor.lastrowid
         connection.commit()
         cursor.close()
         connection.close()
         return nuevo_id
     
+
+
+    @classmethod
+    def get_usuarios_publicos(cls):         
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True) 
+        cursor.execute("SELECT id, nombre FROM usuarios ORDER BY nombre")
+        datos = cursor.fetchall()
+        cursor.close()
+        connection.close()
+        return datos
     
+
+
+    @classmethod
+    def buscar_por_id(cls, id_usuario):
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            f"SELECT {cls._columnas_select} FROM usuarios WHERE id = %s",
+            (id_usuario,)
+        )
+        datos_obtenidos = cursor.fetchone()
+        cursor.close()
+        connection.close()
+
+        if datos_obtenidos is None:
+            raise IdInexistenteError("Usuario", id_usuario)
+
+        return Usuario(datos_obtenidos)
+
+
+
+    @classmethod
+    def actualizar(cls, id_usuario, datos):
+        nombre = datos.get("nombre")
+        #bio = datos.get("bio")     #ESTÁ COMENTADO HASTA QUE SER LO ARREGLE, 
+                                    #PARA Q NO ME TIREN ERRORES LAS DEMÁS PRUEBAS
+                                    #  
+        campos = []
+        valores = []
+        
+        if nombre is not None:
+            campos.append("nombre = %s")
+            valores.append(nombre)
+        #if bio is not None:
+        #    campos.append("bio = %s")
+        #    valores.append(bio)
+            
+        if not campos:
+            raise DatosNoValidosError("No se enviaron campos válidos para actualizar")
+            
+        valores.append(id_usuario)
+        query = f"UPDATE usuarios SET {', '.join(campos)} WHERE id = %s"
+        
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        
+        cursor.execute(query, valores)
+        connection.commit()
+        
+        cursor.execute(
+            f"SELECT {cls._columnas_select} FROM usuarios WHERE id = %s",
+            (id_usuario,)
+        )
+        datos_obtenidos = cursor.fetchone()
+        
+        if datos_obtenidos is None:
+            raise IdInexistenteError("Usuario", id_usuario)
+
+        cursor.close()
+        connection.close()    
+        return Usuario(datos_obtenidos)
+
+        
+
+
+    @classmethod
+    def eliminar_usuario(cls, id_usuario):
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "DELETE FROM usuarios WHERE id = %s",
+            (id_usuario,)
+        )
+        datos_afectados = cursor.rowcount
+        connection.commit()
+        cursor.close()
+        connection.close()
+        
+        if datos_afectados == 0:
+            from api.utils.excepciones_request import IdInexistenteError
+            raise IdInexistenteError("Usuario", id_usuario)
+        return True
+
+
+
     @classmethod
     def buscar_por_email(cls, email):
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
-        fila = cursor.fetchone()
+        datos_obtenidos = cursor.fetchone()
         cursor.close()
         connection.close()
 
-        if fila:
-            return Usuario(fila)
+        if datos_obtenidos:
+            return Usuario(datos_obtenidos)
         return None  
     

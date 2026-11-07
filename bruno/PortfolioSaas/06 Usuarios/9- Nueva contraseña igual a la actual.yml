@@ -1,7 +1,7 @@
 info:
   name: 9- Nueva contraseña igual a la actual
   type: http
-  seq: 9
+  seq: 10
 
 http:
   method: PUT
