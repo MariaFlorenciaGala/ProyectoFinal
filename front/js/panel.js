@@ -62,6 +62,7 @@ formPerfil.addEventListener("submit", function (evento) {
 
   putUsuario(usuarioId, { nombre: nuevoNombre })
     .then(() => {
+      actualizarEstadoConexion(true); 
       valorNombre.textContent = nuevoNombre;
       saludo.textContent = "Hola, " + nuevoNombre;
       localStorage.setItem("usuario_nombre", nuevoNombre);
@@ -70,6 +71,7 @@ formPerfil.addEventListener("submit", function (evento) {
       verNombre.hidden = false;
     })
     .catch(e => {
+      actualizarEstadoConexion(e.status !== undefined);
       if (e instanceof TypeError && e.status === undefined) {
         errorPerfil.textContent = "No se pudo conectar con el servidor";
       } else {
@@ -85,6 +87,79 @@ btnSalir.addEventListener("click",function(){
     localStorage.clear(); // Limpia token, id, nombre y email de una vez
     location.href = "index.html";
 })
+
+// ================ Cambio de contraseña ===============================
+const verPassword = document.getElementById("ver-password");
+const formPassword = document.getElementById("form-password");
+const inputActual = document.getElementById("password-actual");
+const inputNueva = document.getElementById("password-nueva");
+const inputRepetir = document.getElementById("password-repetir");
+const errorPassword = document.getElementById("error-password");
+const exitoPassword = document.getElementById("exito-password");
+
+// Lápiz: abre el formulario vacío
+document.getElementById("btn-cambiar-password").addEventListener("click", function () {
+  formPassword.reset();
+  errorPassword.textContent = "";
+  exitoPassword.textContent = "";
+  verPassword.hidden = true;
+  formPassword.hidden = false;
+  inputActual.focus();
+});
+
+// Cancelar: cierra sin guardar
+document.getElementById("btn-cancelar-password").addEventListener("click", function () {
+  formPassword.hidden = true;
+  verPassword.hidden = false;
+  errorPassword.textContent = "";
+});
+
+// Guardar
+formPassword.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  errorPassword.textContent = "";
+  exitoPassword.textContent = "";
+
+  const actual = inputActual.value;
+  const nueva = inputNueva.value;
+  const repetir = inputRepetir.value;
+
+  if (actual === "" || nueva === "" || repetir === "") {
+    errorPassword.textContent = "Completá los tres campos";
+    return;
+  }
+  if (nueva.length < 8) {
+    errorPassword.textContent = "La contraseña nueva debe tener al menos 8 caracteres";
+    return;
+  }
+  if (nueva !== repetir) {
+    errorPassword.textContent = "Las contraseñas nuevas no coinciden";
+    return;
+  }
+  if (nueva === actual) {
+    errorPassword.textContent = "La contraseña nueva tiene que ser distinta de la actual";
+    return;
+  }
+
+  putPassword({ password_actual: actual, password_nueva: nueva })
+    .then(() => {
+      actualizarEstadoConexion(true);
+      formPassword.reset();
+      formPassword.hidden = true;
+      verPassword.hidden = false;
+      exitoPassword.textContent = "¡Listo! Tu contraseña se actualizó.";
+    })
+    .catch(e => {
+      actualizarEstadoConexion(e.status !== undefined); 
+      if (e instanceof TypeError && e.status === undefined) {
+        errorPassword.textContent = "No se pudo conectar con el servidor";
+      } else if (e.status === 403) {
+        errorPassword.textContent = "La contraseña actual no es correcta";
+      } else {
+        errorPassword.textContent = e.message;
+      }
+    });
+});
 
 // ================ Habilidades =======================================
 
@@ -110,6 +185,7 @@ if (selectTipo) {
 
         peticion
             .then(datos => {
+                actualizarEstadoConexion(true);
                 selectItem.innerHTML = '<option value="" disabled selected>Elegí un ítem...</option>';
                 selectItem.disabled = false;
                 
@@ -121,6 +197,7 @@ if (selectTipo) {
                 });
             })
             .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
                 console.error("Falló la API del profe:", error);
                 if (errorHabilidad) errorHabilidad.textContent = "Error al cargar el catálogo de Carlos.";
             });
@@ -140,12 +217,14 @@ if (formHabilidad) {
 
         postHabilidad(nuevaHabilidad)
             .then(() => {
+                actualizarEstadoConexion(true);
                 formHabilidad.reset();
                 if (errorHabilidad) errorHabilidad.textContent = "";
                 console.log("Habilidad guardada correctamente.");            
                 cargarMisHabilidades();
              })
             .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
                 if (errorHabilidad) errorHabilidad.textContent = "Error al guardar: " + error.message;
             });
     });
@@ -160,6 +239,7 @@ function cargarMisHabilidades() {
 
     getMisHabilidades()
         .then(habilidades => {
+            actualizarEstadoConexion(true);
             listaHabilidades.innerHTML = "";
 
             if (habilidades.length === 0) {
@@ -203,11 +283,14 @@ function cargarMisHabilidades() {
 
                     putHabilidad(datosActualizacion)
                         .then(() => {
+                            actualizarEstadoConexion(true); 
                             console.log("Nivel actualizado con éxito");
                             cargarMisHabilidades(); //Recargamos par actualizar
                         })
-                        .catch(error => alert("Error al actualizar: " + error.message));
-                });
+                        .catch(error => {
+                            actualizarEstadoConexion(error.status !== undefined);
+                            alert("Error al actualizar: " + error.message);
+                        });                });
 
                 //botón para eliminar (llama al DELETE)
                 const btnEliminar = document.createElement("button");
@@ -225,9 +308,13 @@ function cargarMisHabilidades() {
                     if (confirm("¿Seguro que querés borrar esta habilidad?")) {
                         deleteHabilidad(hab.tipo, hab.id_item_catalogo)
                             .then(() => {
+                                actualizarEstadoConexion(true);
                                 cargarMisHabilidades(); 
                             })
-                            .catch(error => alert("Error al eliminar: " + error.message));
+                            .catch(error => {
+                                actualizarEstadoConexion(error.status !== undefined);
+                                alert("Error al eliminar: " + error.message);
+                            });
                     }
                 });
 
@@ -240,6 +327,7 @@ function cargarMisHabilidades() {
             });
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             listaHabilidades.innerHTML = `<p class="form__error">Error al traer tus datos: ${error.message}</p>`;
         });
 }
@@ -260,22 +348,29 @@ const errorProyecto = document.getElementById("error-proyecto");
 document.addEventListener("DOMContentLoaded", () => {
     getLenguajes()
         .then(lenguajes => {
+            actualizarEstadoConexion(true);
             selectLenguajes.innerHTML = "";
             lenguajes.forEach(l => {
                 selectLenguajes.insertAdjacentHTML('beforeend', `<option value="${l.id}">${l.nombre}</option>`);
             });
         })
-        .catch(error => console.error("Error al cargar lenguajes:", error));
-
+        .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
+            console.error("Error al cargar lenguajes:", error);
+        });
     getTecnologias()
         .then(tecnologias => {
+            actualizarEstadoConexion(true); 
             selectTecnologias.innerHTML = "";
             tecnologias.forEach(t => {
                 selectTecnologias.insertAdjacentHTML('beforeend', `<option value="${t.id}">${t.nombre}</option>`);
             });
         })
-        .catch(error => console.error("Error al cargar tecnologías:", error));
-});
+        .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
+            console.error("Error al cargar tecnologías:", error);
+        });
+    });
 
 // Función para insertar filas de links
 function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
@@ -285,6 +380,8 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
                 <option value="repositorio" ${tipoSeleccionado === 'repositorio' ? 'selected' : ''}>Repositorio</option>
                 <option value="demo" ${tipoSeleccionado === 'demo' ? 'selected' : ''}>Demo</option>
                 <option value="documentacion" ${tipoSeleccionado === 'documentacion' ? 'selected' : ''}>Documentación</option>
+                <option value="video" ${tipoSeleccionado === 'video' ? 'selected' : ''}>Video</option>
+                <option value="otro" ${tipoSeleccionado === 'otro' ? 'selected' : ''}>Otro</option>
             </select>
             <input type="url" class="link-url" placeholder="https://..." style="flex-grow: 1;" value="${urlIngresada}">
             <button type="button" class="btn-eliminar-link btn btn--peligro">X</button>
@@ -359,12 +456,14 @@ formProyecto.addEventListener("submit", (e) => {
 
     peticion
         .then(() => {
+            actualizarEstadoConexion(true);
             formProyecto.reset();
             formProyecto.hidden = true;
             alert("Proyecto guardado exitosamente");
             cargarMisProyectos();
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             if (error instanceof TypeError && error.status === undefined) {
                 errorProyecto.textContent = "No se pudo conectar con el servidor";
             } else {
@@ -382,6 +481,7 @@ function cargarMisProyectos() {
 
     getPortfolioById(usuarioId)
         .then(usuario => {
+            actualizarEstadoConexion(true);
             misProyectosActuales = usuario.proyectos || [];
 
             if (misProyectosActuales.length === 0) {
@@ -403,6 +503,7 @@ function cargarMisProyectos() {
             `).join('');
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             listaProyectos.innerHTML = `<p class="form__error">Error al cargar proyectos: ${error.message}</p>`;
         });
 }
@@ -410,8 +511,14 @@ function cargarMisProyectos() {
 function borrarProyecto(id) {
     if (confirm("¿Seguro que querés borrar este proyecto?")) {
         deleteProyecto(id)
-            .then(() => cargarMisProyectos()) 
-            .catch(error => alert("Error al eliminar: " + error.message));
+            .then(() => {
+                actualizarEstadoConexion(true);
+                cargarMisProyectos();
+            })
+            .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
+                alert("Error al eliminar: " + error.message);
+            });
     }
 }
 

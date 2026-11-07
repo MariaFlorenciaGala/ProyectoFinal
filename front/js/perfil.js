@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     getPortfolioById(idUsuario)
         .then(datos => {
+            actualizarEstadoConexion(true);
             document.querySelector("#perfil-nombre").textContent = datos.usuario.nombre;
 
             const lenguajes = datos.habilidades.lenguajes.map(l => `${l.nombre} (${l.nivel})`).join(" • ");
@@ -64,6 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         })
         .catch(error => {
+            actualizarEstadoConexion(error.status !== undefined);
             console.error("Error al cargar el perfil:", error);
             document.querySelector("#perfil-nombre").textContent = "Error al cargar los datos";
         });

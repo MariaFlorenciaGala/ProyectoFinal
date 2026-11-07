@@ -17,6 +17,11 @@ function handleResponse(response) {
             if (response.ok) {
                 return data;
             }
+            // Token vencido o inválido: limpiar la sesión y volver al login
+            if (response.status === 401 && localStorage.getItem("token")) {
+                localStorage.clear();
+                location.href = "login.html";
+            }
             const error = new Error(data.message || data.error || `Código HTTP: ${response.status} ${response.statusText}`);
             error.status = response.status;
             error.statusText = response.statusText;
@@ -122,21 +127,6 @@ function deleteHabilidad(tipo, id_item_catalogo) {
 
 
 
-// ======================================================================
-// Función genérica para consumir endpoints GET (index y perfil)
-// .............................................................
-function api(endpoint) {
-    const requestOptions = {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json'
-        }
-    };
-
-    return fetch(API_URL + endpoint, requestOptions)
-        .then(response => handleResponse(response));
-}
-
 // =========================================================
 // POST /auth/login — iniciar sesión
 // =========================================================
@@ -228,4 +218,19 @@ function deleteProyecto(id) {
         }
     };
     return fetch(API_URL + '/proyectos/' + id, requestOptions).then(handleResponse);
+}
+// =========================================================
+// PUT /auth/password — cambiar la contraseña del usuario logueado
+// =========================================================
+function putPassword(datos) {
+    const requestOptions = {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem("token")
+        },
+        body: JSON.stringify(datos)
+    };
+    return fetch(API_URL + '/auth/password', requestOptions)
+        .then(response => handleResponse(response));
 }
