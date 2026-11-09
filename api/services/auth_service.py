@@ -1,7 +1,7 @@
 from api.models.usuario.usuario import Usuario
 from api.services import servicio_token
-from api.utils.seguridad import verificar_password, hashear_password 
-from api.utils.excepciones_auth import CredencialesInvalidasError, TokenInvalidoError, PasswordActualIncorrectaError
+from api.utils.seguridad import verificar_password 
+from api.utils.excepciones_auth import TokenInvalidoError, PasswordActualIncorrectaError
 from api.utils.excepciones_request import DatosNoValidosError
 
 def iniciar_sesion(email, password):

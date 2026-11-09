@@ -1,8 +1,7 @@
 from flask import Blueprint, request, jsonify
-from api.db.db_config import get_db_connection
 from api.models.usuario.usuario import Usuario
 from api.utils.decoradores import requiere_autenticacion
-from api.utils.excepciones_auth import AccesoDenegadoError
+
 
 usuarios_bp = Blueprint('usuarios', __name__)
 

@@ -1,5 +1,5 @@
-from api.services import servicio_token, auth_service
-from flask import Blueprint, jsonify, request
+from api.services import auth_service
+from flask import Blueprint, jsonify
 
 from api.models.usuario.usuario import Usuario
 from api.utils.decoradores import validar_json, requiere_autenticacion
@@ -16,10 +16,9 @@ def registrar_usuario(datos):
     # los datos ya fueron validados por el decorador
     # así que no hace falta validar de nuevo    
     Usuario.registrar(datos)
-    return jsonify({"mensaje": "Usuario registrado con éxito"}), 201
-    
+    return jsonify({"mensaje": "Usuario registrado con éxito"}), 201   
        
-import traceback # agregá este import arriba de todo o justo antes de la función
+
 
 # ---------- Login ----------
 @auth_bp.route('/login', methods=['POST'])
