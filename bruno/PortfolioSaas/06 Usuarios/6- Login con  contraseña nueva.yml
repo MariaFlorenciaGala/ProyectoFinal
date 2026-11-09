@@ -1,7 +1,7 @@
 info:
   name: 6- Login con  contraseña nueva
   type: http
-  seq: 6
+  seq: 7
 
 http:
   method: POST

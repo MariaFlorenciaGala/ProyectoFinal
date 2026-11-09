@@ -294,7 +294,7 @@ function cargarMisHabilidades() {
 
                 //botón para eliminar (llama al DELETE)
                 const btnEliminar = document.createElement("button");
-                btnEliminar.className = "btn-icono"; // Podrías ponerle un SVG de tacho de basura
+                btnEliminar.className = "btn-icono"; 
                 btnEliminar.textContent = "Eliminar";
                 btnEliminar.style.marginLeft = "10px";
 
@@ -552,3 +552,35 @@ function editarProyecto(id) {
 }
 
 cargarMisProyectos();
+
+
+// ====================================== ELIMINAR CUENTA =========================================
+const btnEliminarCuenta = document.getElementById("btn-eliminar-cuenta");
+const errorEliminarCuenta = document.getElementById("error-eliminar-cuenta");
+
+if (btnEliminarCuenta) {
+    btnEliminarCuenta.addEventListener("click", () => {
+        errorEliminarCuenta.textContent = "";
+
+        const confirmado = confirm("¿Estás seguro que querés eliminar tu cuenta? Esta acción no se puede deshacer.");
+
+        if (!confirmado) return;
+
+        const id = localStorage.getItem("usuario_id");
+
+        deleteUsuario(id)
+            .then(() => {
+                actualizarEstadoConexion(true);
+                localStorage.clear();
+                location.href = "index.html";
+            })
+            .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
+                if (error instanceof TypeError && error.status === undefined) {
+                    errorEliminarCuenta.textContent = "No se pudo conectar con el servidor";
+                } else {
+                    errorEliminarCuenta.textContent = error.message || "No se pudo eliminar la cuenta";
+                }
+            });
+    });
+}
