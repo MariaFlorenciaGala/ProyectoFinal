@@ -2,7 +2,7 @@
 const token = localStorage.getItem("token");
 const nombre = localStorage.getItem("usuario_nombre");
 const email = localStorage.getItem("usuario_email");
-//const bio = localStorage.getItem("usuario_bio");
+const bio = localStorage.getItem("usuario_bio");
 const usuarioId = localStorage.getItem("usuario_id");
 
 
@@ -19,13 +19,17 @@ saludo.textContent = "Hola, " + nombre;
 // Editar  informacion
 const valorNombre = document.getElementById("valor-nombre");
 const valorEmail = document.getElementById("valor-email");
+const valorBio = document.getElementById("valor-bio");
+
+valorNombre.textContent = nombre;
+valorEmail.textContent = email;
+valorBio.textContent = (bio && bio !== "null" && bio !== "undefined") ? bio : "Aún no escribiste tu biografía.";
+
+// edición de nombre
 const verNombre = document.getElementById("ver-nombre");
 const formPerfil = document.getElementById("form-perfil");
 const inputNombre = document.getElementById("nombre");
 const errorPerfil = document.getElementById("error-perfil");
-
-valorNombre.textContent = nombre;
-valorEmail.textContent = email;
 
 // Lápiz: pasar a modo edición
 document.getElementById("btn-editar").addEventListener("click", function () {
@@ -76,6 +80,54 @@ formPerfil.addEventListener("submit", function (evento) {
         errorPerfil.textContent = "No se pudo conectar con el servidor";
       } else {
         errorPerfil.textContent = e.message;
+      }
+    });
+});
+
+
+//edición de bio
+const verBio = document.getElementById("ver-bio");
+const formBio = document.getElementById("form-bio");
+const inputBio = document.getElementById("bio");
+const errorBio = document.getElementById("error-bio");
+
+// Lápiz: pasar a modo edición
+document.getElementById("btn-editar-bio").addEventListener("click", function () {
+  inputBio.value = (bio && bio !== "null" && bio !== "undefined") ? bio : "";
+  verBio.hidden = true;
+  formBio.hidden = false;
+  inputBio.focus();
+});
+
+// Cancelar: volver al modo lectura sin guardar
+document.getElementById("btn-cancelar-bio").addEventListener("click", function () {
+  formBio.hidden = true;
+  verBio.hidden = false;
+  errorBio.textContent = "";
+});
+
+// Guardar: mandar la bio nueva a la API
+formBio.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  errorBio.textContent = "";
+
+  const nuevaBio = inputBio.value.trim();
+  const usuarioId = localStorage.getItem("usuario_id");
+
+  putUsuario(usuarioId, { bio: nuevaBio })
+    .then(() => {
+      actualizarEstadoConexion(true); 
+      valorBio.textContent = nuevaBio || "Aún no escribiste tu biografía.";
+      localStorage.setItem("usuario_bio", nuevaBio);
+      formBio.hidden = true;
+      verBio.hidden = false;
+    })
+    .catch(e => {
+      actualizarEstadoConexion(e.status !== undefined);
+      if (e instanceof TypeError && e.status === undefined) {
+        errorBio.textContent = "No se pudo conectar con el servidor";
+      } else {
+        errorBio.textContent = e.message;
       }
     });
 });

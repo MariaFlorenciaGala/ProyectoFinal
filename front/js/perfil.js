@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .then(datos => {
             actualizarEstadoConexion(true);
             document.querySelector("#perfil-nombre").textContent = datos.usuario.nombre;
+            document.querySelector("#perfil-bio").textContent = datos.usuario.bio || "Este desarrollador aún no ha escrito su biografía.";
 
             const lenguajes = datos.habilidades.lenguajes.map(l => `${l.nombre} (${l.nivel})`).join(" • ");
             document.querySelector("#perfil-lenguajes").textContent = lenguajes || "No hay lenguajes registrados";
