@@ -37,9 +37,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 descripcion.textContent = p.descripcion;
                 descripcion.style.textAlign = "left";
 
+                const nombresEtapas = {
+                    "planificacion": "Planificación",
+                    "en_desarrollo": "En Desarrollo",
+                    "en_pausa": "En Pausa",
+                    "testing": "Testing",
+                    "produccion": "Producción",
+                    "mantenimiento": "Mantenimiento",
+                    "finalizado": "Finalizado"
+                };
+                
+                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+                
+                let textoFechas = `Creado: ${formatear(p.fecha_creacion)}`;
+                if (p.fecha_limite) textoFechas += ` | Entrega: ${formatear(p.fecha_limite)}`;
+                if (p.fecha_fin) textoFechas += ` | Finalizado: ${formatear(p.fecha_fin)}`;
+
+                //detalles ahora incluye fechas
                 const detalles = document.createElement("div");
                 detalles.className = "dato__etiqueta";
-                detalles.textContent = `Etapa: ${p.etapa} | Tecnologías: ${p.tecnologias.join(", ")}`;
+                detalles.innerHTML = `Etapa: ${nombresEtapas[p.etapa] || p.etapa} <br>
+                                      Tecnologías: ${p.tecnologias.join(", ")} <br>
+                                      <span style="color: #666; font-size: 0.9em; display: block; margin-top: 8px;">
+                                        ${textoFechas}
+                                      </span>`;
 
                 tarjeta.appendChild(titulo);
                 tarjeta.appendChild(descripcion);

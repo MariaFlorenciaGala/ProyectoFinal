@@ -439,17 +439,38 @@ formProyecto.addEventListener("submit", (e) => {
         .filter(link => link.url !== "");
 
     // Construcción del JSON a enviar
+    // se toman valores de fechas
+    const etapaActual = document.getElementById("proyecto-etapa").value;
+    const fechaLimite = document.getElementById("proyecto-fecha-limite").value;
+    const proyectoId = document.getElementById("proyecto-id").value;
+
+    //recupera la fecha original si se está editando, o genera la actual si es nuevo
+    let fechaCreacion;
+    if (proyectoId) {
+        const proy = misProyectosActuales.find(p => p.id === Number(proyectoId));
+        // convierte el formato a YYYY-MM-DD
+        fechaCreacion = new Date(proy.fecha_creacion).toISOString().split('T')[0];
+    } else {
+        fechaCreacion = new Date().toISOString().split('T')[0];
+    }
+
+    // si se marca como finalizado, se toma la fecha de fin
+    const fechaFin = (etapaActual === "finalizado") 
+        ? new Date().toISOString().split('T')[0] 
+        : null;
+
+    // Construcción del JSON de proyecto a cargar
     const datosProyecto = {
         nombre: document.getElementById("proyecto-nombre").value.trim(),
         descripcion: document.getElementById("proyecto-descripcion").value.trim(),
-        etapa: document.getElementById("proyecto-etapa").value,
-        fecha_creacion: new Date().toISOString().split('T')[0], 
+        etapa: etapaActual,
+        fecha_creacion: fechaCreacion,
+        fecha_limite: fechaLimite ? fechaLimite : null, //fecha limite opcional
+        fecha_fin: fechaFin,
         lenguajes_ids: lenguajesIds,
         tecnologias_ids: tecnologiasIds,
         links: links
     };
-
-    const proyectoId = document.getElementById("proyecto-id").value;
     
     // Decidir dinámicamente si llamamos al método PUT o POST de api.js
     const peticion = proyectoId ? putProyecto(proyectoId, datosProyecto) : postProyecto(datosProyecto);
@@ -490,17 +511,46 @@ function cargarMisProyectos() {
             }
 
             // inyección del html de todos los proyectos
-            listaProyectos.innerHTML = misProyectosActuales.map(proy => `
-                <div class="dato__fila" style="margin-bottom: 15px;">
-                    <span class="dato__valor">${proy.nombre} (${proy.etapa.replace('_', ' ')})</span>
-                    <button type="button" class="btn btn--secundario" onclick="editarProyecto(${proy.id})">Editar</button>
-                    <button type="button" class="btn-icono" style="margin-left: 10px;" onclick="borrarProyecto(${proy.id})">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                        </svg>
-                    </button>
+            listaProyectos.innerHTML = misProyectosActuales.map(proy => {
+                // aux para formatear la fecha a DD/MM/YYYY
+                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+                
+                // texto de las fechas
+                let infoFechas = `<small style="display: block; color: #666; margin-top: 4px;">`;
+                infoFechas += `Creado: ${formatear(proy.fecha_creacion)}`; //muestra fecha creacion
+                if (proy.fecha_limite) infoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`; //muestra fecha limite si hay
+                if (proy.fecha_fin) infoFechas += ` | Finalizado: ${formatear(proy.fecha_fin)}`; //fecha de finalización
+                infoFechas += `</small>`;
+
+                const nombresEtapas = {
+                    "planificacion": "Planificación",
+                    "en_desarrollo": "En Desarrollo",
+                    "en_pausa": "En Pausa",
+                    "testing": "Testing",
+                    "produccion": "Producción",
+                    "mantenimiento": "Mantenimiento",
+                    "finalizado": "Finalizado"
+                };
+
+                return `
+                <div class="dato__fila" style="margin-bottom: 15px; flex-wrap: wrap;">
+                    <div style="flex-grow: 1;">
+                        <span class="dato__valor" style="display: block;">
+                            <strong>${proy.nombre}</strong> <span style="font-size: 0.9em; color: #555;">(${nombresEtapas[proy.etapa] || proy.etapa})</span>
+                        </span>
+                        ${infoFechas}
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn--secundario" onclick="editarProyecto(${proy.id})">Editar</button>
+                        <button type="button" class="btn-icono" style="margin-left: 10px;" onclick="borrarProyecto(${proy.id})">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
         })
         .catch(error => {
             actualizarEstadoConexion(error.status !== undefined);
@@ -522,9 +572,9 @@ function borrarProyecto(id) {
     }
 }
 
-function marcarOpcionesSeleccionadas(select, ids) {
+function marcarOpcionesSeleccionadas(select, nombres) {
     Array.from(select.options).forEach(op => {
-        op.selected = ids.includes(Number(op.value));
+        op.selected = nombres.includes(op.text);
     });
 }
 
@@ -536,9 +586,10 @@ function editarProyecto(id) {
     document.getElementById("proyecto-nombre").value = proy.nombre;
     document.getElementById("proyecto-descripcion").value = proy.descripcion;
     document.getElementById("proyecto-etapa").value = proy.etapa;
+    document.getElementById("proyecto-fecha-limite").value = proy.fecha_limite || "";
 
-    marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes ? proy.lenguajes.map(l => l.id) : []);
-    marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias ? proy.tecnologias.map(t => t.id) : []);
+    marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes || []);
+    marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias || []);
 
     contenedorLinks.innerHTML = "";
     if (proy.links && proy.links.length > 0) {
