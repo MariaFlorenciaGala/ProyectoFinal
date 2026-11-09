@@ -1,0 +1,30 @@
+info:
+  name: 14.0- Crear Usuario a Eliminar
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/registro"
+  body:
+    type: json
+    data: |-
+      { 
+        "nombre": "Usuario A Eliminar",
+        "email": "eliminar@ejemplo.com", 
+        "password": "12345678" 
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
