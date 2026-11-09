@@ -622,9 +622,69 @@ pie{
     justify-self: start;
 }
 
+/* ---------- Perfil público ---------- */
+
+/* Cabecera con la franja verde, igual que el panel */
+.tarjeta:has(#perfil-nombre) {
+    text-align: center;
+    padding: 28px 24px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primario-oscuro), var(--acento));
+    box-shadow: none;
+}
+#perfil-nombre {
+    text-align: center;
+    color: #fff;
+}
+.tarjeta:has(#perfil-nombre) p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Habilidades a la izquierda y proyectos a la derecha */
+.contenedor:has(#perfil-proyectos) {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 24px;
+    align-items: start;
+}
+.contenedor:has(#perfil-proyectos) > .tarjeta:has(#perfil-nombre) {
+    grid-column: 1 / -1;
+}
+.contenedor:has(#perfil-proyectos) > .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+/* El título de proyectos alineado arriba con la tarjeta de habilidades */
+.contenedor:has(#perfil-proyectos) h2 {
+    margin-top: 0 !important;
+}
+
+/* Habilidades bajan lo mismo que ocupa el título de proyectos, así quedan alineadas */
+.contenedor:has(#perfil-proyectos) > .tarjeta:not(:has(#perfil-nombre)) {
+    margin-top: calc(1.5rem * 1.25 + 0.5rem);
+}
+
+/* Tarjetas de proyecto */
+#perfil-proyectos .tarjeta + .tarjeta {
+    margin-top: 16px;
+}
+#perfil-proyectos .btn {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    margin-top: 6px;
+}
+
+
 /*media querys */
 
 @media (max-width: 768px) {
+    /* Perfil público en una columna */
+    .contenedor:has(#perfil-proyectos) {
+        grid-template-columns: 1fr;
+    }
+
     /* Panel: todo en una columna */
     .contenedor:has(#perfil) {
         grid-template-columns: 1fr;
