@@ -474,11 +474,164 @@ main {
     font-size: 0.9rem;
     font-weight: 600;
 }
+/* ---------- Panel ---------- */
+
+/* Saludo con la franja verde (igual que la portada del index) */
+#saludo {
+    text-align: center;
+    padding: 28px 24px;
+    margin: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primario-oscuro), var(--acento));
+    color: #fff;
+}
+
+/* Perfil y habilidades uno al lado del otro; saludo y proyectos a todo el ancho */
+.contenedor:has(#perfil) {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 24px;
+    align-items: start;
+}
+#saludo,
+#proyectos,
+#baja, 
+pie{
+    grid-column: 1 / -1;
+}
+.contenedor:has(#perfil) .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+/* Selects e inputs dentro de las tarjetas */
+.tarjeta select,
+.tarjeta input,
+.tarjeta textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font: inherit;
+    background: var(--superficie);
+}
+
+/* Selects con forma de botón (no los de selección múltiple) */
+.tarjeta select:not([multiple]) {
+    appearance: none;
+    padding: 8px 36px 8px 14px;
+    border-color: var(--primario);
+    background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%231a8627' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--primario);
+    font-weight: 600;
+    cursor: pointer;
+}
+.tarjeta select:not([multiple]):hover {
+    background-color: var(--fondo);
+}
+.tarjeta select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Habilidades: el nombre ocupa el espacio libre y los controles quedan a la derecha */
+.dato__fila {
+    flex-wrap: wrap;
+}
+#lista-habilidades .dato__valor {
+    flex: 1;
+}
+#form-habilidad select {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Botones chicos en las listas de habilidades y proyectos */
+#lista-habilidades .btn,
+#lista-proyectos .btn {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+}
+
+/* Baja de la cuenta: recuadro rojo y botón rojo */
+#baja hr {
+    display: none;
+}
+#baja .dato:has(#btn-eliminar-cuenta) {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid rgba(180, 35, 24, 0.3);
+    border-radius: var(--radio);
+    background: rgba(180, 35, 24, 0.04);
+}
+#baja .dato:has(#btn-eliminar-cuenta) p {
+    text-align: left;
+}
+.btn--peligro {
+    background: var(--error);
+}
+.btn--peligro:hover {
+    background: #8A1A12;
+}
+
+/* Proyectos: primero la lista, después el botón y el formulario */
+#proyectos {
+    display: flex;
+    flex-direction: column;
+}
+#lista-proyectos {
+    order: 1;
+}
+#btn-nuevo-proyecto {
+    order: 2;
+    align-self: flex-start;
+}
+#form-proyecto {
+    order: 3;
+}
+
+/* Formulario de proyecto en dos columnas */
+#form-proyecto {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+}
+#form-proyecto .dato {
+    border-bottom: none;
+}
+#form-proyecto .dato:has(#proyecto-nombre),
+#form-proyecto .dato:has(#proyecto-descripcion),
+#form-proyecto fieldset,
+#error-proyecto {
+    grid-column: 1 / -1;
+}
+#form-proyecto .dato input,
+#form-proyecto .dato textarea,
+#form-proyecto .dato select {
+    width: 100%;
+}
+#form-proyecto textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+#form-proyecto select[multiple] {
+    min-height: 120px;
+}
+#form-proyecto > .btn {
+    justify-self: end;
+}
+#form-proyecto > .btn--secundario {
+    justify-self: start;
+}
 
 /*media querys */
 
 @media (max-width: 768px) {
+    /* Panel: todo en una columna */
+    .contenedor:has(#perfil) {
+        grid-template-columns: 1fr;
+    }
+
     /* Menú superior apilado */
+    
     .menu {
         flex-direction: column;
         gap: 16px;
