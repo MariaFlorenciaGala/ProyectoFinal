@@ -4,7 +4,7 @@ from api.db.db_config import get_db_connection
 from api.models.base import ModeloBase
 from api.models.usuario.usuario_mapping import COLUMNA_DB
 from api.utils.excepciones_request import DatosNoValidosError
-from api.utils.excepciones_auth import CredencialesInvalidasError, TokenInvalidoError, PasswordActualIncorrectaError
+from api.utils.excepciones_auth import CredencialesInvalidasError
 from api.utils.esquemas import cargar_esquema_json
 from api.utils.validacion import validar_contra_schema
 
@@ -83,22 +83,7 @@ class Usuario(ModeloBase):
 
 
     
-    @classmethod
-    def cambiar_password(cls, id_usuario, password_actual, password_nueva):
-        fila = cls.get_password_por_id(id_usuario)
-        if fila is None:
-            raise TokenInvalidoError("La cuenta ya no existe")
-
-        if not verificar_password(fila["password"], password_actual):
-            raise PasswordActualIncorrectaError()
-
-        if verificar_password(fila["password"], password_nueva):
-            raise DatosNoValidosError("La nueva contraseña debe ser distinta de la actual")
-
-        cls.set_password(id_usuario, password_nueva)
-
-
-
+    
      # -------------------------- CRUD --------------------------
 
     @classmethod
@@ -208,22 +193,7 @@ class Usuario(ModeloBase):
         connection.close()
         
         if datos_afectados == 0:
-            from api.utils.excepciones_request import IdInexistenteError
             raise IdInexistenteError("Usuario", id_usuario)
         return True
 
 
-
-    @classmethod
-    def buscar_por_email(cls, email):
-        connection = get_db_connection()
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
-        datos_obtenidos = cursor.fetchone()
-        cursor.close()
-        connection.close()
-
-        if datos_obtenidos:
-            return Usuario(datos_obtenidos)
-        return None  
-    
