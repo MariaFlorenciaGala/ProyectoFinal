@@ -5,7 +5,8 @@
   "properties": {
     "nombre": {"type": "string", "minLength": 2, "maxLength": 100},
     "email": {"type": "string", "format": "email", "maxLength": 120},
-    "password": {"type": "string", "minLength": 8, "maxLength": 100, "writeOnly": true}
+    "password": {"type": "string", "minLength": 8, "maxLength": 100, "writeOnly": true},
+    "bio": {"type": ["string", "null"], "maxLength": 2000}
   },
   "required": ["nombre", "email", "password"],
   "additionalProperties": false
