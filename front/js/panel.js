@@ -638,8 +638,15 @@ function editarProyecto(id) {
     document.getElementById("proyecto-nombre").value = proy.nombre;
     document.getElementById("proyecto-descripcion").value = proy.descripcion;
     document.getElementById("proyecto-etapa").value = proy.etapa;
-    document.getElementById("proyecto-fecha-limite").value = proy.fecha_limite || "";
-
+    //si tiene una fecha de entrega, toma esa fecha y la formatea, tomando solamente año, mes y día para evitar conflictos con el back ya que solo 
+    // usamos esos datos y no la hora
+    if (proy.fecha_limite) {
+            const d = new Date(proy.fecha_limite);
+            const fechaFormateada = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+            document.getElementById("proyecto-fecha-limite").value = fechaFormateada;
+        } else {
+            document.getElementById("proyecto-fecha-limite").value = "";
+        }
     marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes || []);
     marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias || []);
 
