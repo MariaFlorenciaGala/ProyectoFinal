@@ -23,6 +23,8 @@
 
     "fecha_limite": {"type": ["string", "null"], "format": "date"},
 
+    "fecha_actualizacion": {"type": ["string", "null"], "format": "date"},
+
     "lenguajes_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
