@@ -138,18 +138,16 @@ class Usuario(ModeloBase):
     @classmethod
     def actualizar(cls, id_usuario, datos):
         nombre = datos.get("nombre")
-        #bio = datos.get("bio")     #ESTÁ COMENTADO HASTA QUE SER LO ARREGLE, 
-                                    #PARA Q NO ME TIREN ERRORES LAS DEMÁS PRUEBAS
-                                    #  
+        bio = datos.get("bio")
         campos = []
         valores = []
         
         if nombre is not None:
             campos.append("nombre = %s")
             valores.append(nombre)
-        #if bio is not None:
-        #    campos.append("bio = %s")
-        #    valores.append(bio)
+        if bio is not None:
+            campos.append("bio = %s")
+            valores.append(bio)
             
         if not campos:
             raise DatosNoValidosError("No se enviaron campos válidos para actualizar")
