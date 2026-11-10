@@ -1,5 +1,5 @@
 info:
-  name: 3.6 - Crear con lenguaje inexistente
+  name: 3.6 - Crear con etapa inválida
   type: http
   seq: 9
 
@@ -12,9 +12,10 @@ http:
          {
            "nombre": "Proyecto de prueba",
            "descripcion": "Proyecto creado por Ana para probar el 403",
-           "etapa": "en_desarrollo",
+           "etapa": "implementación",
            "fecha_creacion": "2026-10-29",
-           "lenguajes_ids": [1, 999],
+           "lenguajes_ids": [1, 2],
+           "tecnologias_ids": [1,2],
            "links": [{ "tipo": "repositorio", "url": "https://github.com/ana/prueba" }]
          }
   auth:

@@ -1,7 +1,7 @@
 info:
   name: 6 - Ana edita su proyecto
   type: http
-  seq: 12
+  seq: 13
 
 http:
   method: PUT
@@ -15,6 +15,7 @@ http:
            "etapa": "en_desarrollo",
            "fecha_creacion": "2026-10-29",
            "lenguajes_ids": [1, 2],
+           "tecnologias_ids": [1],
            "links": [{ "tipo": "repositorio", "url": "https://github.com/ana/prueba" }]
          }
   auth:
