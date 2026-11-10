@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "finalizado": "Finalizado"
                 };
                 
-                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC' }) : null;
                 
                 let textoFechas = `Creado: ${formatear(p.fecha_creacion)}`;
                 if (p.fecha_limite) textoFechas += ` | Entrega: ${formatear(p.fecha_limite)}`;

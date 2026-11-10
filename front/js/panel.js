@@ -565,7 +565,7 @@ function cargarMisProyectos() {
             // inyección del html de todos los proyectos
             listaProyectos.innerHTML = misProyectosActuales.map(proy => {
                 // aux para formatear la fecha a DD/MM/YYYY
-                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC' }) : null;
                 
                 // texto de las fechas
                 let infoFechas = `<small style="display: block; color: #666; margin-top: 4px;">`;
