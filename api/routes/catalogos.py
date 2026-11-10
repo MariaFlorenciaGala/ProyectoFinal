@@ -5,7 +5,7 @@ catalogos_bp = Blueprint('catalogos', __name__)
 
 @catalogos_bp.route('/lenguajes', methods=['GET', 'POST', 'PUT', 'DELETE'])
 def gestionar_lenguajes():
-    # Rechazar cualquier método que no sea GET con 405
+    # Rechaza cualquier método que no sea GET con 405
     if request.method != 'GET':
         return jsonify({"error": "Método no permitido. El catálogo de lenguajes es de solo lectura."}), 405
         
@@ -35,7 +35,6 @@ def gestionar_lenguajes():
 
 @catalogos_bp.route('/tecnologias', methods=['GET', 'POST', 'PUT', 'DELETE'])
 def gestionar_tecnologias():
-    # Rechazar cualquier método que no sea GET con 405
     if request.method != 'GET':
         return jsonify({"error": "Método no permitido. El catálogo de tecnologías es de solo lectura."}), 405
         
