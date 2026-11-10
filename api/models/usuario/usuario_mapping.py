@@ -1,5 +1,6 @@
 COLUMNA_DB = {
     "nombre": "nombre",
     "email": "email",
-    "password":"password"
+    "password":"password",
+    "bio": "bio"
 }

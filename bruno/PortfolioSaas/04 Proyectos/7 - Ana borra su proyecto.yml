@@ -1,0 +1,36 @@
+info:
+  name: 7 - Ana borra su proyecto
+  type: http
+  seq: 14
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/proyectos/{{proyecto_id}}"
+  body:
+    type: json
+    data: |2-
+         {
+           "nombre": "Proyecto de prueba",
+           "descripcion": "Proyecto creado por Ana para probar el 403",
+           "etapa": "en_desarrollo",
+           "fecha_creacion": "2026-10-29",
+           "lenguajes_ids": [1, 2],
+           
+           "links": [{ "tipo": "repositorio", "url": "https://github.com/ana/prueba" }]
+         }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

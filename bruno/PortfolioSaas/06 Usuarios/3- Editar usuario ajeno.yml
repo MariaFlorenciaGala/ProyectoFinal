@@ -1,0 +1,30 @@
+info:
+  name: 3- Editar usuario ajeno
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/usuarios/{{ana_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Luis me cambió el nombre"
+      }
+  auth:
+    type: bearer
+    token: "{{token_luis}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

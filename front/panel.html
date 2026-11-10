@@ -4,14 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi panel</title>
+    <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
     <nav class="menu">
-      <a class="menu__logo" href="index.html">DevPortfolio</a>
+      <a class="menu__logo" href="index.html">Portfolio SaaS</a>
+      <div class="encabezado__estado" id="estado-conexion">
+        <span class="estado__punto" id="estado-punto"></span>
+        <span id="estado-texto">Verificando conexión…</span>
+      </div>
       <div class="menu__links">
         <a href="index.html">Inicio</a>
-        <button id="btn-salir" class="btn" type="button">Cerrar sesión</button>
+        <button id="btn-salir" class="btn btn--secundario" type="button">Cerrar sesión</button>
       </div>
     </nav>
 
@@ -22,59 +27,208 @@
       <section id="perfil" class="tarjeta">
         <h2>Mi perfil</h2>
         <h3>Información</h3>
-        <!-- Nombre-->
         <div class="dato">
           <span class="dato__etiqueta">Nombre</span>
-
-          <!-- Modo lectura -->
+          
           <div class="dato__fila" id="ver-nombre">
             <span class="dato__valor" id="valor-nombre"></span>
-            <button
-              type="button"
-              class="btn-icono"
-              id="btn-editar"
-              aria-label="Editar nombre"
-              title="Editar"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
-                />
+            <button type="button" class="btn-icono" id="btn-editar" aria-label="Editar nombre" title="Editar">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>
+            </button>
+          </div>
+
+          <!-- edición nombre -->
+          <form class="dato__fila" id="form-perfil" hidden novalidate>
+            <input id="nombre" type="text" aria-label="Nombre" style="flex-grow: 1;" />
+            <button type="submit" class="btn">Guardar</button>
+            <button type="button" class="btn btn--secundario" id="btn-cancelar">Cancelar</button>
+          </form>
+          <p class="form__error" id="error-perfil"></p>
+        </div>
+
+        <!-- bio -->
+        <div class="dato">
+          <span class="dato__etiqueta">Biografía</span>
+          
+          <!-- lectura bio -->
+          <div class="dato__fila" id="ver-bio" style="align-items: flex-start;">
+            <span class="dato__valor" id="valor-bio" style="white-space: pre-wrap; flex-grow: 1;"></span>
+            <button type="button" class="btn-icono" id="btn-editar-bio" aria-label="Editar biografía" title="Editar">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>
+            </button>
+          </div>
+
+          <!-- edición bio -->
+          <form id="form-bio" hidden novalidate style="display: flex; flex-direction: column; gap: 12px;">
+            <textarea id="bio" aria-label="Biografía" rows="4" style="width: 100%; resize: vertical;"></textarea>
+            <div style="display: flex; gap: 8px;">
+              <button type="submit" class="btn">Guardar</button>
+              <button type="button" class="btn btn--secundario" id="btn-cancelar-bio">Cancelar</button>
+            </div>
+          </form>
+          <p class="form__error" id="error-bio"></p>
+        </div>
+
+        <!-- Contraseña -->
+        <div class="dato">
+          <span class="dato__etiqueta">Contraseña</span>
+
+          <!-- Modo lectura -->
+          <div class="dato__fila" id="ver-password">
+            <span class="dato__valor">••••••••</span>
+            <button type="button" class="btn-icono" id="btn-cambiar-password" aria-label="Cambiar contraseña" title="Cambiar contraseña">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
               </svg>
             </button>
           </div>
 
           <!-- Modo edición (oculto al principio) -->
-          <form class="dato__fila" id="form-perfil" hidden novalidate>
-            <input id="nombre" type="text" aria-label="Nombre" />
-            <button type="submit" class="btn">Guardar</button>
-            <button type="button" class="btn btn--secundario" id="btn-cancelar">
-              Cancelar
-            </button>
+          <form class="form form--password" id="form-password" hidden novalidate>
+            <label for="password-actual">Contraseña actual</label>
+            <input id="password-actual" type="password" autocomplete="current-password" />
+
+            <label for="password-nueva">Contraseña nueva</label>
+            <input id="password-nueva" type="password" autocomplete="new-password" />
+
+            <label for="password-repetir">Repetí la contraseña nueva</label>
+            <input id="password-repetir" type="password" autocomplete="new-password" />
+
+            <p class="form__ayuda">Mínimo 8 caracteres.</p>
+
+            <div class="form__acciones">
+              <button type="submit" class="btn">Guardar contraseña</button>
+              <button type="button" class="btn btn--secundario" id="btn-cancelar-password">Cancelar</button>
+            </div>
           </form>
-          <p class="form__error" id="error-perfil"></p>
+          <p class="form__error" id="error-password"></p>
+          <p class="form__exito" id="exito-password"></p>
         </div>
+
         <!-- Email-->
         <div class="dato">
           <span class="dato__etiqueta">Email</span>
           <span class="dato__valor" id="valor-email"></span>
         </div>
-
       </section>
 
       <section id="habilidades" class="tarjeta">
         <h2>Mis habilidades</h2>
-        <p>Próximamente (Anto)</p>
+        
+        <form id="form-habilidad" novalidate>
+          
+          <div class="dato__fila">
+            <!-- Selector de Tipo -->
+            <select id="tipo-habilidad" aria-label="Tipo de habilidad" required>
+              <option value="" disabled selected>Tipo</option>
+              <option value="lenguaje">Lenguaje</option>
+              <option value="tecnologia">Tecnología</option>
+            </select>
+
+            <!-- Selector de ítem (del catálogo) -->
+            <select id="item-habilidad" aria-label="Ítem de catálogo" required disabled>
+              <option value="" disabled selected>Elegí un ítem...</option>
+            </select>
+
+            <!--Selector del nivel -->
+            <select id="nivel-habilidad" aria-label="Nivel" required>
+              <option value="" disabled selected>Nivel</option>
+              <option value="basico">Básico</option>
+              <option value="intermedio">Intermedio</option>
+              <option value="avanzado">Avanzado</option>
+            </select>
+
+            <button type="submit" class="btn" id="btn-agregar-habilidad">+ Añadir</button>
+          </div>
+          <p class="form__error" id="error-habilidad"></p>
+
+        </form>
+
+        <div id="lista-habilidades" style="margin-top: 20px;">
+          <!-- Acá se van a ver las habilidades con los botones de editar y eliminar -->
+        </div>
       </section>
 
       <section id="proyectos" class="tarjeta">
         <h2>Mis proyectos</h2>
-        <p>Próximamente (Sergio)</p>
+        <button id="btn-nuevo-proyecto" class="btn">Nuevo Proyecto</button>
+
+        <!-- Contenedor donde se inyecta la lista de proyectos del dev -->
+        <div id="lista-proyectos" style="margin-top: 20px;"></div>
+        
+        <form id="form-proyecto" hidden style="margin-top: 20px;" novalidate>
+            <input type="hidden" id="proyecto-id">
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-nombre">Nombre:</label>
+                <input type="text" id="proyecto-nombre" required>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-descripcion">Descripción:</label>
+                <textarea id="proyecto-descripcion" required></textarea>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-etapa">Etapa:</label>
+                    <select id="proyecto-etapa" required>
+                    <option value="planificacion">Planificación</option>
+                    <option value="en_desarrollo">En desarrollo</option>
+                    <option value="en_pausa">En pausa</option>
+                    <option value="testing">Testing</option>
+                    <option value="produccion">Producción</option>
+                    <option value="mantenimiento">Mantenimiento</option>
+                    <option value="finalizado">Finalizado</option>
+                </select>
+            </div>
+
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-fecha-limite">Fecha Límite / Entrega (Opcional):</label>
+                <input type="date" id="proyecto-fecha-limite">
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-lenguajes">Lenguajes (Ctrl/Cmd + Clic para varios):</label>
+                <select id="proyecto-lenguajes" multiple required></select>
+            </div>
+            
+            <div class="dato">
+                <label class="dato__etiqueta" for="proyecto-tecnologias">Tecnologías (Ctrl/Cmd + Clic para varios):</label>
+                <select id="proyecto-tecnologias" multiple required></select>
+            </div>
+            
+            <fieldset style="margin: 16px 0; padding: 12px; border: 1px solid #ccc;">
+                <legend class="dato__etiqueta">Links del Proyecto</legend>
+                
+                <!-- Contenedor vacío donde JS inyectará las filas -->
+                <div id="contenedor-links"></div>
+                
+                <button type="button" id="btn-agregar-link" class="btn btn--secundario">+ Agregar link</button>
+            </fieldset>
+            
+            <p id="error-proyecto" class="form__error"></p>
+            <button type="submit" class="btn">Guardar Proyecto</button>
+            <button type="button" id="btn-cancelar-proyecto" class="btn btn--secundario">Cancelar</button>
+        </form>
+      </section>
+
+      <section id="baja">
+        <!-- Baja de la cuenta -->
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid #333;">
+        <div class="dato">
+        <span class="dato__etiqueta">Baja de la cuenta</span>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <p style="margin: 0; font-size: 0.9rem; color: #888;">
+              ATENCIÓN: Al eliminar tu cuenta se borrarán permanentemente tu perfil, habilidades y proyectos.
+            </p>
+            <div>
+              <button type="button" id="btn-eliminar-cuenta" class="btn btn--peligro">
+                Dar de baja mi cuenta
+              </button>
+            </div>
+            <p class="form__error" id="error-eliminar-cuenta"></p>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -90,12 +244,14 @@
           <p>Portfolio de proyectos y desarrolladores</p>
           <p>
             Hecho con <span class="pie__corazon" aria-label="amor">♥</span> por
-            Antonella Sánchez, M. Florencia Gala y Sergio Yañez
+            Antonela Sánchez, M. Florencia Gala y Sergio Yañez
           </p>
         </div>
       </div>
     </footer>
 
+    <script src="js/api.js"></script>
+    <script src="js/conexion.js"></script>
     <script src="js/panel.js"></script>
   </body>
 </html>

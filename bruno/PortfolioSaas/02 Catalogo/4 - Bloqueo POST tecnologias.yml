@@ -1,0 +1,31 @@
+info:
+  name: 4 - Bloqueo POST tecnologias
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/tecnologias"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Docker", 
+       "categoria": "herramienta"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("El catálogo es de solo lectura", function () { 
+            expect(res.getStatus()).to.equal(405); 
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

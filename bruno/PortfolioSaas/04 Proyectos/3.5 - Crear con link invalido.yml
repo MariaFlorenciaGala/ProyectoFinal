@@ -1,0 +1,44 @@
+info:
+  name: 3.5 - Crear con link invalido
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/proyectos"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Proyecto Test XSS",
+        "descripcion": "Descripcion de prueba con mas de diez caracteres",
+        "etapa": "en_desarrollo",
+        "fecha_creacion": "2026-11-10",
+        "lenguajes_ids": [1],
+        "tecnologias_ids": [1],
+        "links": [
+          {
+            "tipo": "demo",
+            "url": "javascript:alert(1)"
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

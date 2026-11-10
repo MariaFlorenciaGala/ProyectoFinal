@@ -3,8 +3,8 @@
   "title": "UsuarioLogin",
   "type": "object",
   "properties": {
-    "email": { "type": "string", "format": "email" },
-    "password": { "type": "string", "minLength": 8 }
+    "email": { "type": "string", "format": "email", "maxLength": 120 },
+    "password": { "type": "string", "minLength": 8, "maxLength": 100, "writeOnly": true }
   },
   "required": ["email", "password"],
   "additionalProperties": false

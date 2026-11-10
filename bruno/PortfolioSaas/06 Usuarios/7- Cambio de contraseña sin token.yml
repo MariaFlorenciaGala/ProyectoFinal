@@ -1,0 +1,28 @@
+info:
+  name: 7- Cambio de contraseña sin token
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/auth/password"
+  body:
+    type: json
+    data: |-
+      {
+        "password_actual": "nuevaclave1", 
+        "password_nueva": "nuevaclave1"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

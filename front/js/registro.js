@@ -4,13 +4,13 @@ const inputEmail = document.getElementById("email");
 const inputPassword = document.getElementById("password");
 const error = document.getElementById("error");
 
-const API_URL = "http://localhost:5000";
+//const API_URL = "http://localhost:5000";
 
 // Patrón simple de email: algo@algo.algo, sin espacios
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 //Escuchar el envío del formulario
-form.addEventListener("submit", async function (evento) {
+form.addEventListener("submit", function (evento) {
   evento.preventDefault(); // frena la recarga de la página
   error.style.color = ""; // vuelve al color del CSS (rojo)
 
@@ -50,34 +50,20 @@ form.addEventListener("submit", async function (evento) {
 
   error.textContent = "";
 
-  try {
-    // Mandar los datos a la API
-    const respuesta = await fetch(API_URL + "/auth/registro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nombre: nombre,
-        email: email,
-        password: password,
-      }),
+  // Delegamos la petición a api.js
+  postRegistro({ nombre: nombre, email: email, password: password })
+    .then(() => {
+      error.style.color = "var(--exito)";
+      error.textContent = "¡Cuenta creada! Ya podés ingresar";
+      setTimeout(function () {
+        location.href = "login.html";
+      }, 1500);
+    })
+    .catch(e => {
+      if (e instanceof TypeError && e.status === undefined) {
+        error.textContent = "No se pudo conectar con el servidor";
+      } else {
+        error.textContent = e.message; 
+      }
     });
-
-    const datos = await respuesta.json(); // leer el JSON que volvió
-
-    if (!respuesta.ok) {
-      // 409 (email repetido) o 400: mostrar el mensaje de la API.
-      error.textContent = datos.error;
-      return;
-    }
-
-    //Todo bien: avisar en verde y llevar al login.
-    error.style.color = "var(--exito)";
-    error.textContent = "¡Cuenta creada! Ya podés ingresar";
-    setTimeout(function () {
-      location.href = "login.html";
-    }, 1500);
-  } catch (e) {
-    // El servidor no respondió (apagado o sin conexión)
-    error.textContent = "No se pudo conectar con el servidor";
-  }
 });

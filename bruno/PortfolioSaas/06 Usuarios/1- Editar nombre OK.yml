@@ -1,0 +1,30 @@
+info:
+  name: 1- Editar nombre OK
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/usuarios/{{ana_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Ana Actualizada"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

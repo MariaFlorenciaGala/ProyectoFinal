@@ -1,0 +1,30 @@
+info:
+  name: 3 - Bloqueo POST lenguajes
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/lenguajes"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "C#"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("El catálogo es de solo lectura", function () { 
+            expect(res.getStatus()).to.equal(405); 
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

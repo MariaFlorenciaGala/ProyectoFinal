@@ -19,21 +19,23 @@
 
     "fecha_creacion": {"type": "string", "format": "date"},
 
-    "fecha_actualizacion": {"type": "string", "format": "date"},
-
     "fecha_fin": {"type": ["string", "null"], "format": "date"},
 
     "fecha_limite": {"type": ["string", "null"], "format": "date"},
 
+    "fecha_actualizacion": {"type": ["string", "null"], "format": "date"},
+
     "lenguajes_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
     "tecnologias_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
@@ -44,12 +46,12 @@
         "properties": {
           "tipo": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 50
+            "enum": ["repositorio", "demo", "documentacion", "video", "otro"]
           },
           "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "pattern": "^https?://"
           }
         },
         "required": ["tipo", "url"],
@@ -58,6 +60,6 @@
     }
   },
 
-  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "fecha_actualizacion"],
+  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "tecnologias_ids", "lenguajes_ids"],
   "additionalProperties": false
 }

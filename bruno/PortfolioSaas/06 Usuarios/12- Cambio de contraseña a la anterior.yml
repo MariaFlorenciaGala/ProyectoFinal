@@ -1,0 +1,31 @@
+info:
+  name: 12- Cambio de contraseña a la anterior
+  type: http
+  seq: 13
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/auth/password"
+  body:
+    type: json
+    data: |-
+      {
+        "password_actual": "nuevaclave1", 
+        "password_nueva": "12345678"
+      }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

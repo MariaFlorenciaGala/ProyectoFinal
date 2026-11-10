@@ -1,0 +1,30 @@
+info:
+  name: 1 - Crear habilidad
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/habilidades"
+  body:
+    type: json
+    data: |-
+      {
+        "tipo": "lenguaje",
+        "id_item_catalogo": 2,
+        "nivel": "basico"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

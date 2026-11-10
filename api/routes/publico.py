@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify
-
 from api.models.usuario.usuario import Usuario
+
 
 # ------------------ Flor ----------------
 

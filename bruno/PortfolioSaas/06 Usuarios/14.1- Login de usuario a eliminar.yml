@@ -1,0 +1,46 @@
+info:
+  name: 14.1- Login de usuario a eliminar
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "eliminar@ejemplo.com",
+        "password": "12345678"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.token
+        method: jsonq
+      variable:
+        name: token_eliminar
+        scope: runtime
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.usuario.id
+        method: jsonq
+      variable:
+        name: del_id
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
