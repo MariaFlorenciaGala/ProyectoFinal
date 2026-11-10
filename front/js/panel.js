@@ -214,8 +214,6 @@ formPassword.addEventListener("submit", function (evento) {
 });
 
 // ================ Habilidades =======================================
-
-
 const selectTipo = document.getElementById("tipo-habilidad");
 const selectItem = document.getElementById("item-habilidad");
 const selectNivel = document.getElementById("nivel-habilidad");
@@ -429,17 +427,22 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
     const html = `
         <div class="fila-link" style="display: flex; gap: 8px; margin-bottom: 8px;">
             <select class="link-tipo">
-                <option value="repositorio" ${tipoSeleccionado === 'repositorio' ? 'selected' : ''}>Repositorio</option>
-                <option value="demo" ${tipoSeleccionado === 'demo' ? 'selected' : ''}>Demo</option>
-                <option value="documentacion" ${tipoSeleccionado === 'documentacion' ? 'selected' : ''}>Documentación</option>
-                <option value="video" ${tipoSeleccionado === 'video' ? 'selected' : ''}>Video</option>
-                <option value="otro" ${tipoSeleccionado === 'otro' ? 'selected' : ''}>Otro</option>
+                <option value="repositorio">Repositorio</option>
+                <option value="demo">Demo</option>
+                <option value="documentacion">Documentación</option>
+                <option value="video">Video</option>
+                <option value="otro">Otro</option>
             </select>
-            <input type="url" class="link-url" placeholder="https://..." style="flex-grow: 1;" value="${urlIngresada}">
+            <input type="url" class="link-url" placeholder="https://..." style="flex-grow: 1;">
             <button type="button" class="btn-eliminar-link btn btn--peligro">X</button>
         </div>
     `;
     contenedorLinks.insertAdjacentHTML('beforeend', html);
+
+    // los valores que vienen del usuario se cargan con .value, no dentro del HTML
+    const fila = contenedorLinks.lastElementChild;
+    fila.querySelector(".link-tipo").value = tipoSeleccionado;
+    fila.querySelector(".link-url").value = urlIngresada;
 }
 
 btnAgregarLink.addEventListener("click", () => {
@@ -641,6 +644,7 @@ function cargarMisProyectos() {
                 btnBorrar.className = "btn-icono";
                 btnBorrar.style.marginLeft = "10px";
                 btnBorrar.setAttribute("aria-label", "Borrar proyecto");
+                // el ícono es fijo (no viene del usuario), por eso acá sí se puede usar innerHTML
                 btnBorrar.innerHTML = `
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                         <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
