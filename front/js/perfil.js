@@ -49,9 +49,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     "finalizado": "Finalizado"
                 };
                 
-                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC' }) : null;
                 
                 let textoFechas = `Creado: ${formatear(p.fecha_creacion)}`;
+                if (p.fecha_actualizacion) textoFechas += ` | Actualizado: ${formatear(p.fecha_actualizacion)}`;
                 if (p.fecha_limite) textoFechas += ` | Entrega: ${formatear(p.fecha_limite)}`;
                 if (p.fecha_fin) textoFechas += ` | Finalizado: ${formatear(p.fecha_fin)}`;
 
@@ -59,7 +60,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const detalles = document.createElement("div");
                 detalles.className = "dato__etiqueta";
                 detalles.innerHTML = `Etapa: ${nombresEtapas[p.etapa] || p.etapa} <br>
-                                      Tecnologías: ${p.tecnologias.join(", ")} <br>
+                                      Lenguajes: ${p.lenguajes ? p.lenguajes.join(", ") : "No especificado"} <br>
+                                      Tecnologías: ${p.tecnologias ? p.tecnologias.join(", ") : "No especificado"} <br>
                                       <span style="color: #666; font-size: 0.9em; display: block; margin-top: 8px;">
                                         ${textoFechas}
                                       </span>`;
