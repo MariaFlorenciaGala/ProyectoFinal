@@ -12,6 +12,7 @@ from api.utils.validacion import validar_contra_schema
 USUARIO_SCHEMA = cargar_esquema_json("usuario")
 LOGIN_USUARIO_SCHEMA = cargar_esquema_json("usuario_login")
 CAMBIO_PASSWORD_SCHEMA = cargar_esquema_json("cambio_password")
+USUARIO_EDICION_SCHEMA = cargar_esquema_json("usuario_edicion")
 
         
 class Usuario(ModeloBase):
@@ -21,6 +22,10 @@ class Usuario(ModeloBase):
     @classmethod
     def validar_login(cls, datos):
         return validar_contra_schema(datos, LOGIN_USUARIO_SCHEMA)
+
+    @classmethod
+    def validar_edicion(cls, datos):
+        return validar_contra_schema(datos, USUARIO_EDICION_SCHEMA)
 
     
     #------------- Cambio de contraseña ----------------
@@ -149,32 +154,30 @@ class Usuario(ModeloBase):
             campos.append("bio = %s")
             valores.append(bio)
             
-        if not campos:
-            raise DatosNoValidosError("No se enviaron campos válidos para actualizar")
-            
         valores.append(id_usuario)
         query = f"UPDATE usuarios SET {', '.join(campos)} WHERE id = %s"
         
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
-        cursor.execute(query, valores)
-        connection.commit()
-        
-        cursor.execute(
-            f"SELECT {cls._columnas_select} FROM usuarios WHERE id = %s",
-            (id_usuario,)
-        )
-        datos_obtenidos = cursor.fetchone()
-        
-        if datos_obtenidos is None:
-            raise IdInexistenteError("Usuario", id_usuario)
+        try:
+            cursor.execute(query, valores)
+            connection.commit()
+            
+            cursor.execute(
+                f"SELECT {cls._columnas_select} FROM usuarios WHERE id = %s",
+                (id_usuario,)
+            )
+            datos_obtenidos = cursor.fetchone()
+            
+            if datos_obtenidos is None:
+                raise IdInexistenteError("Usuario", id_usuario)
 
-        cursor.close()
-        connection.close()    
-        return Usuario(datos_obtenidos)
-
-        
+            return Usuario(datos_obtenidos)
+            
+        finally:
+            cursor.close()
+            connection.close()        
 
 
     @classmethod
