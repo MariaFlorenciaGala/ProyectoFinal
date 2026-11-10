@@ -1,13 +1,19 @@
 import mysql.connector
+import logging
 from api.db.db_config import get_db_connection
 from api.services.profesor_api import pedir_api_profesor
 
+logger = logging.getLogger("api")
+if not logger.hasHandlers():
+    manejador_archivo = logging.FileHandler("api.log", encoding="utf-8")
+    manejador_archivo.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
+    logger.addHandler(manejador_archivo)
+    logger.setLevel(logging.INFO)
 
 def sincronizar_catalogo():
     #Pide los lenguajes y las tecnologías a la API del profesor y los guarda
-    #en la base de datos con el mismo id y si la API del profe devuelve None, no se borra nada
-    #y se sigue con la copia que ya había.
-    
+    #en la base de datos con el mismo id 
+
     conexion = get_db_connection()
     cursor = conexion.cursor()
 
@@ -26,10 +32,12 @@ def sincronizar_catalogo():
             for tecnologia in tecnologias:
                 cursor.execute(sql_insertar_tecnologia, (tecnologia["id"], tecnologia["nombre"], tecnologia.get("categoria")))
             conexion.commit()
-        else:
-            print("No se pudieron obtener las tecnologias de la API. Se mantiene el catálogo local.")
+    except (mysql.connector.Error, Exception) as error_base_datos:
+        conexion.rollback()
+        logger.warning(f"No se pudieron sincronizar las tecnologías desde la API del profe: {error_base_datos}. Se mantiene el catálogo local.")
 
-        
+
+    try:
         #Sincronizar los lenguajes de la api del profe
         lenguajes = pedir_api_profesor("lenguajes")
         
@@ -46,16 +54,11 @@ def sincronizar_catalogo():
                     (lenguaje["id"], lenguaje["nombre"])
                 )
             conexion.commit()
-        else:
-            print("No se pudieron obtener los lenguajes de la API. Se mantiene el catálogo local.")
 
-    except mysql.connector.Error as error_base_datos:
-        print(f"Error de base de datos en sincronización: {error_base_datos}")
+    except (mysql.connector.Error, Exception) as error_base_datos:
+        conexion.rollback()
+        logger.warning(f"No se pudieron sincronizar los lenguajes desde la API del profe: {error_base_datos}. Se mantiene el catálogo local.")
 
-    except Exception as error_inesperado:
-        print(f"Error inesperado en sincronización: {error_inesperado}")
-    
     finally:
-
         cursor.close()
         conexion.close()

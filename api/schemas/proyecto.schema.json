@@ -23,15 +23,19 @@
 
     "fecha_limite": {"type": ["string", "null"], "format": "date"},
 
+    "fecha_actualizacion": {"type": ["string", "null"], "format": "date"},
+
     "lenguajes_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
     "tecnologias_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
@@ -46,7 +50,8 @@
           },
           "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "pattern": "^https?://"
           }
         },
         "required": ["tipo", "url"],
@@ -55,6 +60,6 @@
     }
   },
 
-  "required": ["nombre", "descripcion", "etapa", "fecha_creacion"],
+  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "tecnologias_ids", "lenguajes_ids"],
   "additionalProperties": false
 }

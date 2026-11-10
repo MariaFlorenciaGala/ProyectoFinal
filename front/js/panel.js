@@ -443,7 +443,7 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
     `;
     contenedorLinks.insertAdjacentHTML('beforeend', html);
 
-    // 2) se buscan el desplegable y el cuadro de la fila recién agregada y se cargan con .value
+    // los valores que vienen del usuario se cargan con .value, no dentro del HTML
     const fila = contenedorLinks.lastElementChild;
     fila.querySelector(".link-tipo").value = tipoSeleccionado;
     fila.querySelector(".link-url").value = urlIngresada;
@@ -501,23 +501,37 @@ formProyecto.addEventListener("submit", (e) => {
     // Construcción del JSON a enviar
     // se toman valores de fechas
     const etapaActual = document.getElementById("proyecto-etapa").value;
-    const fechaLimite = document.getElementById("proyecto-fecha-limite").value;
+    const inputLimite = document.getElementById("proyecto-fecha-limite").value;
     const proyectoId = document.getElementById("proyecto-id").value;
 
-    //recupera la fecha original si se está editando, o genera la actual si es nuevo
-    let fechaCreacion;
+    const fechaLimite = (inputLimite === "") ? null : inputLimite;
+
+    //tomamos fecha de hoy con el nuevo método
+    const hoy = new Date();
+    const hoyLocal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+    //toma la fecha de creación, o la de hoy si es nuevo
+    let fechaCreacion = hoyLocal;
     if (proyectoId) {
         const proy = misProyectosActuales.find(p => p.id === Number(proyectoId));
-        // convierte el formato a YYYY-MM-DD
-        fechaCreacion = new Date(proy.fecha_creacion).toISOString().split('T')[0];
-    } else {
-        fechaCreacion = new Date().toISOString().split('T')[0];
+        if (proy && proy.fecha_creacion) {
+            const d = new Date(proy.fecha_creacion);
+            fechaCreacion = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
     }
 
-    // si se marca como finalizado, se toma la fecha de fin
-    const fechaFin = (etapaActual === "finalizado") 
-        ? new Date().toISOString().split('T')[0] 
-        : null;
+    const fechaFin = (etapaActual === "finalizado") ? hoyLocal : null;
+
+    // validador de fechas
+    if (fechaLimite && fechaLimite < fechaCreacion) {
+        errorProyecto.textContent = "La fecha límite no puede ser anterior a la fecha de creación.";
+        return;
+    }
+
+    if (fechaFin && fechaFin < fechaCreacion) {
+        errorProyecto.textContent = "La fecha de finalización no puede ser anterior a la fecha de creación.";
+        return;
+    }
 
     // Construcción del JSON de proyecto a cargar
     const datosProyecto = {
@@ -525,7 +539,7 @@ formProyecto.addEventListener("submit", (e) => {
         descripcion: document.getElementById("proyecto-descripcion").value.trim(),
         etapa: etapaActual,
         fecha_creacion: fechaCreacion,
-        fecha_limite: fechaLimite ? fechaLimite : null, //fecha limite opcional
+        fecha_limite: fechaLimite, 
         fecha_fin: fechaFin,
         lenguajes_ids: lenguajesIds,
         tecnologias_ids: tecnologiasIds,
@@ -570,23 +584,20 @@ function cargarMisProyectos() {
                 return;
             }
 
-            // inyección del html de todos los proyectos
+            // limpieza del inner anterior
             listaProyectos.innerHTML = "";
 
-            // aux para formatear la fecha a DD/MM/YYYY
-            const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR') : null;
+            // formateador con UTC
+            const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', {timeZone: 'UTC'}) : null;
 
-                const nombresEtapas = {
-                    "planificacion": "Planificación",
-                    "en_desarrollo": "En Desarrollo",
-                    "en_pausa": "En Pausa",
-                    "testing": "Testing",
-                    "produccion": "Producción",
-                    "mantenimiento": "Mantenimiento",
-                    "finalizado": "Finalizado"
-                };
+            const nombresEtapas = {
+                "planificacion": "Planificación",
+                "en_desarrollo": "En Desarrollo",
+                "en_pausa": "En Pausa",
+                "testing": "Testing",
+            };
 
-                misProyectosActuales.forEach(proy => {
+            misProyectosActuales.forEach(proy => {
                 // fila del proyecto
                 const fila = document.createElement("div");
                 fila.className = "dato__fila";
@@ -594,7 +605,6 @@ function cargarMisProyectos() {
 
                 // columna izquierda: nombre, etapa y fechas
                 const info = document.createElement("div");
-                info.style.flexGrow = "1";
 
                 const valor = document.createElement("span");
                 valor.className = "dato__valor";
@@ -609,7 +619,9 @@ function cargarMisProyectos() {
 
                 valor.append(nombre, etapa);
 
+                // fecha de actualización agregada
                 let textoFechas = `Creado: ${formatear(proy.fecha_creacion)}`;
+                if (proy.fecha_actualizacion) textoFechas += ` | Actualizado: ${formatear(proy.fecha_actualizacion)}`;
                 if (proy.fecha_limite) textoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`;
                 if (proy.fecha_fin) textoFechas += ` | Finalizado: ${formatear(proy.fecha_fin)}`;
 
@@ -645,7 +657,7 @@ function cargarMisProyectos() {
                 fila.append(info, acciones);
                 listaProyectos.appendChild(fila);
             });
-        })        
+        })
         .catch(error => {
             actualizarEstadoConexion(error.status !== undefined);
             const mensaje = document.createElement("p");
@@ -683,8 +695,15 @@ function editarProyecto(id) {
     document.getElementById("proyecto-nombre").value = proy.nombre;
     document.getElementById("proyecto-descripcion").value = proy.descripcion;
     document.getElementById("proyecto-etapa").value = proy.etapa;
-    document.getElementById("proyecto-fecha-limite").value = proy.fecha_limite || "";
-
+    //si tiene una fecha de entrega, toma esa fecha y la formatea, tomando solamente año, mes y día para evitar conflictos con el back ya que solo 
+    // usamos esos datos y no la hora
+    if (proy.fecha_limite) {
+            const d = new Date(proy.fecha_limite);
+            const fechaFormateada = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+            document.getElementById("proyecto-fecha-limite").value = fechaFormateada;
+        } else {
+            document.getElementById("proyecto-fecha-limite").value = "";
+        }
     marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes || []);
     marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias || []);
 
