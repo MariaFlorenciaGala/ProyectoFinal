@@ -595,6 +595,9 @@ function cargarMisProyectos() {
                 "en_desarrollo": "En Desarrollo",
                 "en_pausa": "En Pausa",
                 "testing": "Testing",
+                "produccion": "Producción",
+                "mantenimiento": "Mantenimiento",
+                "finalizado": "Finalizado"
             };
 
             misProyectosActuales.forEach(proy => {
@@ -605,6 +608,7 @@ function cargarMisProyectos() {
 
                 // columna izquierda: nombre, etapa y fechas
                 const info = document.createElement("div");
+                info.style.flexGrow = "1";
 
                 const valor = document.createElement("span");
                 valor.className = "dato__valor";
