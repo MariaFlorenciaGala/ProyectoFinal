@@ -52,6 +52,16 @@ class Portfolio:
                 # se guarda como una lista de strings
                 proyecto['tecnologias'] = [fila['nombre'] for fila in cursor.fetchall()]
 
+                # lo mismo de arriba pero para lenguajes
+                cursor.execute("""
+                    SELECT t.nombre 
+                    FROM proyecto_lenguajes pt
+                    JOIN lenguajes t ON pt.id_lenguaje = t.id
+                    WHERE pt.id_proyecto = %s
+                """, (proyecto['id'],))
+                # se guarda como una lista de strings
+                proyecto['lenguajes'] = [fila['nombre'] for fila in cursor.fetchall()]
+
             # armar json
             return {
                 "usuario": usuario,
