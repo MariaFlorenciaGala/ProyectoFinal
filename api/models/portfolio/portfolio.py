@@ -8,7 +8,7 @@ class Portfolio:
         
         try:
             # toma el nombre del usuario
-            cursor.execute("SELECT nombre, bio FROM usuarios WHERE id = %s", (id_usuario,))
+            cursor.execute("SELECT nombre, bio, email FROM usuarios WHERE id = %s", (id_usuario,))
             usuario = cursor.fetchone()            
             if not usuario:
                 return None

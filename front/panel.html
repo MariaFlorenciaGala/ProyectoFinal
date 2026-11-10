@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi panel</title>
+    <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
     <nav class="menu">
-      <a class="menu__logo" href="index.html">DevPortfolio</a>
+      <a class="menu__logo" href="index.html">Portfolio SaaS</a>
       <div class="encabezado__estado" id="estado-conexion">
         <span class="estado__punto" id="estado-punto"></span>
         <span id="estado-texto">Verificando conexión…</span>
@@ -109,25 +110,6 @@
           <span class="dato__etiqueta">Email</span>
           <span class="dato__valor" id="valor-email"></span>
         </div>
-
-        <!-- Baja de la cuenta -->
-        <hr style="margin: 24px 0; border: none; border-top: 1px solid #333;">
-
-        <div class="dato">
-          <span class="dato__etiqueta">Baja de la cuenta</span>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <p style="margin: 0; font-size: 0.9rem; color: #888;">
-              ATENCIÓN: Al eliminar tu cuenta se borrarán permanentemente tu perfil, habilidades y proyectos.
-            </p>
-            <div>
-              <button type="button" id="btn-eliminar-cuenta" class="btn btn--peligro">
-                Dar de baja mi cuenta
-              </button>
-            </div>
-            <p class="form__error" id="error-eliminar-cuenta"></p>
-          </div>
-        </div>
-
       </section>
 
       <section id="habilidades" class="tarjeta">
@@ -228,6 +210,25 @@
             <button type="submit" class="btn">Guardar Proyecto</button>
             <button type="button" id="btn-cancelar-proyecto" class="btn btn--secundario">Cancelar</button>
         </form>
+      </section>
+
+      <section id="baja">
+        <!-- Baja de la cuenta -->
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid #333;">
+        <div class="dato">
+        <span class="dato__etiqueta">Baja de la cuenta</span>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <p style="margin: 0; font-size: 0.9rem; color: #888;">
+              ATENCIÓN: Al eliminar tu cuenta se borrarán permanentemente tu perfil, habilidades y proyectos.
+            </p>
+            <div>
+              <button type="button" id="btn-eliminar-cuenta" class="btn btn--peligro">
+                Dar de baja mi cuenta
+              </button>
+            </div>
+            <p class="form__error" id="error-eliminar-cuenta"></p>
+          </div>
+        </div>
       </section>
     </main>
 

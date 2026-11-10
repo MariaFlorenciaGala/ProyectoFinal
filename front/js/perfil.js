@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .then(datos => {
             actualizarEstadoConexion(true);
             document.querySelector("#perfil-nombre").textContent = datos.usuario.nombre;
+            document.querySelector("#perfil-nombre").nextElementSibling.textContent = datos.usuario.email;
             document.querySelector("#perfil-bio").textContent = datos.usuario.bio || "Este desarrollador aún no ha escrito su biografía.";
 
             const lenguajes = datos.habilidades.lenguajes.map(l => `${l.nombre} (${l.nivel})`).join(" • ");
@@ -100,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (token) {
         // si hay token cambian los botones
         menuLinks.innerHTML = `
+            <a href="index.html">Volver al inicio</a>
             <a href="panel.html" class="btn btn--secundario" style="margin-right: 10px;">Mi Panel</a>
             <button id="btn-salir-index" class="btn">Cerrar Sesión</button>
         `;

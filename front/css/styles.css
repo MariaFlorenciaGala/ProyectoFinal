@@ -36,8 +36,12 @@ body {
     font-family: var(--fuente);
     font-size: 16px;
     line-height: 1.6;
-    background-color: var(--fondo);
     color: var(--texto);
+    background:
+        radial-gradient(600px 400px at 10% 10%, rgba(33, 161, 54, 0.18), transparent 70%),
+        radial-gradient(500px 400px at 90% 30%, rgba(43, 78, 49, 0.14), transparent 70%),
+        var(--fondo);
+    background-attachment: fixed;
 }
 
 h1,h2,h3{
@@ -66,6 +70,7 @@ a{
 p{
     text-align: center;
 }
+
 a:hover {
   text-decoration: underline ;
   text-decoration-color: var(--acento);
@@ -179,6 +184,7 @@ a:hover {
     font-size: 0.9rem;
     margin: 0;
 }
+
 /* ---------- Tarjetas ---------- */
 
 .tarjeta{
@@ -191,10 +197,11 @@ a:hover {
 main .tarjeta + .tarjeta {
     margin-top: 24px;
 }
+
 /* ---------- Tarjeta con brillo verde ---------- */
-.tarjeta--brillo {
+.tarjeta--brillo{
     --brillo-claro: #6EE7A0;    /* verde claro, arriba a la izquierda */
-    --brillo-oscuro: #1B5E2A;   /* verde oscuro, abajo a la derecha */
+    --brillo-oscuro: #135307;   /* verde oscuro, abajo a la derecha */
 
     box-shadow:
         -8px -8px 30px -8px var(--brillo-claro),
@@ -387,11 +394,304 @@ main {
 .estado__punto--error {
   background-color: var(--error);
 }
+/* ---------- Inicio: presentación ---------- */
+.portada {
+    text-align: center;
+    padding: 48px 24px;
+    margin-bottom: 32px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primario-oscuro), var(--acento));
+}
+.portada__titulo {
+    font-size: 2.2rem;
+    color: #fff;
+}
+.portada__texto {
+    max-width: 600px;
+    margin: 0 auto 20px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+}
+.portada .btn {
+    background: #fff;
+    color: var(--primario-oscuro);
+}
+/* ---------- Inicio: tarjetas de desarrolladores ---------- */
+.listado {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+.listado__mensaje {
+    grid-column: 1 / -1;
+    color: var(--texto-suave);
+}
+.dev {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 20px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    color: var(--texto);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dev:hover {
+    text-decoration: none;
+    transform: translateY(-3px);
+    border-color: var(--primario);
+    box-shadow:
+        -8px -8px 30px -8px #6EE7A0,
+         8px  8px 30px -8px #1B5E2A;
+}
+
+.dev__avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--primario);
+    color: var(--superficie);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+.dev:nth-child(4n+2) .dev__avatar { background: #2B6CB0; } /* azul */
+.dev:nth-child(4n+3) .dev__avatar { background: #B7791F; } /* dorado */
+.dev:nth-child(4n+4) .dev__avatar { background: #d55a87; } /* violeta */
+
+.dev__nombre {
+    margin: 0;
+    color: var(--texto);
+}
+.dev__ver {
+    color: var(--primario);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+/* ---------- Panel ---------- */
+
+/* Saludo con la franja verde (igual que la portada del index) */
+#saludo {
+    text-align: center;
+    padding: 28px 24px;
+    margin: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primario-oscuro), var(--acento));
+    color: #fff;
+}
+
+/* Perfil y habilidades uno al lado del otro; saludo y proyectos a todo el ancho */
+.contenedor:has(#perfil) {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 24px;
+    align-items: start;
+}
+#saludo,
+#proyectos,
+#baja, 
+pie{
+    grid-column: 1 / -1;
+}
+.contenedor:has(#perfil) .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+/* Selects e inputs dentro de las tarjetas */
+.tarjeta select,
+.tarjeta input,
+.tarjeta textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font: inherit;
+    background: var(--superficie);
+}
+
+/* Selects con forma de botón (no los de selección múltiple) */
+.tarjeta select:not([multiple]) {
+    appearance: none;
+    padding: 8px 36px 8px 14px;
+    border-color: var(--primario);
+    background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%231a8627' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--primario);
+    font-weight: 600;
+    cursor: pointer;
+}
+.tarjeta select:not([multiple]):hover {
+    background-color: var(--fondo);
+}
+.tarjeta select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Habilidades: el nombre ocupa el espacio libre y los controles quedan a la derecha */
+.dato__fila {
+    flex-wrap: wrap;
+}
+#lista-habilidades .dato__valor {
+    flex: 1;
+}
+#form-habilidad select {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Botones chicos en las listas de habilidades y proyectos */
+#lista-habilidades .btn,
+#lista-proyectos .btn {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+}
+
+/* Baja de la cuenta: recuadro rojo y botón rojo */
+#baja hr {
+    display: none;
+}
+#baja .dato:has(#btn-eliminar-cuenta) {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid rgba(180, 35, 24, 0.3);
+    border-radius: var(--radio);
+    background: rgba(180, 35, 24, 0.04);
+}
+#baja .dato:has(#btn-eliminar-cuenta) p {
+    text-align: left;
+}
+.btn--peligro {
+    background: var(--error);
+}
+.btn--peligro:hover {
+    background: #8A1A12;
+}
+
+/* Proyectos: primero la lista, después el botón y el formulario */
+#proyectos {
+    display: flex;
+    flex-direction: column;
+}
+#lista-proyectos {
+    order: 1;
+}
+#btn-nuevo-proyecto {
+    order: 2;
+    align-self: flex-start;
+}
+#form-proyecto {
+    order: 3;
+}
+
+/* Formulario de proyecto en dos columnas */
+#form-proyecto {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+}
+#form-proyecto .dato {
+    border-bottom: none;
+}
+#form-proyecto .dato:has(#proyecto-nombre),
+#form-proyecto .dato:has(#proyecto-descripcion),
+#form-proyecto fieldset,
+#error-proyecto {
+    grid-column: 1 / -1;
+}
+#form-proyecto .dato input,
+#form-proyecto .dato textarea,
+#form-proyecto .dato select {
+    width: 100%;
+}
+#form-proyecto textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+#form-proyecto select[multiple] {
+    min-height: 120px;
+}
+#form-proyecto > .btn {
+    justify-self: end;
+}
+#form-proyecto > .btn--secundario {
+    justify-self: start;
+}
+
+/* ---------- Perfil público ---------- */
+
+/* Cabecera con la franja verde, igual que el panel */
+.tarjeta:has(#perfil-nombre) {
+    text-align: center;
+    padding: 28px 24px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primario-oscuro), var(--acento));
+    box-shadow: none;
+}
+#perfil-nombre {
+    text-align: center;
+    color: #fff;
+}
+.tarjeta:has(#perfil-nombre) p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Habilidades a la izquierda y proyectos a la derecha */
+.contenedor:has(#perfil-proyectos) {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 24px;
+    align-items: start;
+}
+.contenedor:has(#perfil-proyectos) > .tarjeta:has(#perfil-nombre) {
+    grid-column: 1 / -1;
+}
+.contenedor:has(#perfil-proyectos) > .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+/* El título de proyectos alineado arriba con la tarjeta de habilidades */
+.contenedor:has(#perfil-proyectos) h2 {
+    margin-top: 0 !important;
+}
+
+/* Habilidades bajan lo mismo que ocupa el título de proyectos, así quedan alineadas */
+.contenedor:has(#perfil-proyectos) > .tarjeta:not(:has(#perfil-nombre)) {
+    margin-top: calc(1.5rem * 1.25 + 0.5rem);
+}
+
+/* Tarjetas de proyecto */
+#perfil-proyectos .tarjeta + .tarjeta {
+    margin-top: 16px;
+}
+#perfil-proyectos .btn {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    margin-top: 6px;
+}
+
 
 /*media querys */
 
 @media (max-width: 768px) {
+    /* Perfil público en una columna */
+    .contenedor:has(#perfil-proyectos) {
+        grid-template-columns: 1fr;
+    }
+
+    /* Panel: todo en una columna */
+    .contenedor:has(#perfil) {
+        grid-template-columns: 1fr;
+    }
+
     /* Menú superior apilado */
+    
     .menu {
         flex-direction: column;
         gap: 16px;
@@ -413,12 +713,6 @@ main {
         box-sizing: border-box;
     }
 
-    /* Catálogo de desarrolladores*/
-    #lista {
-        display: grid;
-        grid-template-columns: 1fr; 
-        gap: 16px;
-    }
 
     /* tarjetas del perfil */
     .tarjeta {
