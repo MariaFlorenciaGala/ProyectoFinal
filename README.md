@@ -65,18 +65,18 @@ pip install -r settings/requirements.txt
 
 Copiar `.env.example` como `.env` y completar los valores:
 
-| Variable | Descripción |
-|---|---|
-| `DB_HOST` | Servidor de MySQL (ej. localhost) |
-| `DB_PORT` | Puerto de MySQL (por defecto 3306) |
-| `DB_USER` | Usuario de la base que usa la API |
-| `DB_PASSWORD` | Contraseña de ese usuario |
-| `DB_NAME` | Nombre de la base de datos (portfolio) |
-| `PROF_BASE_URL` | URL de la API del profesor |
-| `PROF_KEY` | Grupo-Access-Key del grupo nos la asigna el profesor |
-| `JWT_EXPIRA_MINUTOS` | Duración del token en minutos (por defecto 30) |
-| `JWT_ISSUER` | Emisor del token (por ejemplo `portfolio-api`) |
-| `JWT_SECRET` | Clave para los tokens |
+| Variable             | Descripción |
+|----------------------|--- -------------------------------------------------|
+| `DB_HOST`            | Servidor de MySQL (ej. localhost)                   |
+| `DB_PORT`            | Puerto de MySQL (por defecto 3306)                  |
+| `DB_USER`            | Usuario de la base que usa la API                   |
+| `DB_PASSWORD`        | Contraseña de ese usuario                           |
+| `DB_NAME`            | Nombre de la base de datos (portfolio)              |
+| `PROF_BASE_URL`      | URL de la API del profesor                          |
+| `PROF_KEY`           | Grupo-Access-Key del grupo asignada por el profesor |
+| `JWT_EXPIRA_MINUTOS` | Duración del token en minutos (por defecto 30)      |
+| `JWT_ISSUER`         | Emisor del token (por ejemplo `portfolio-api`)      |
+| `JWT_SECRET`         | Clave para los tokens                               |
 
 Para generar un `JWT_SECRET`:
 
@@ -93,7 +93,8 @@ Ejecutar los scripts de `settings/` en este orden, como usuario `root`:
 1. `creacion_estructuras.sql`: crea la base `portfolio` y sus tablas.
 2. `creacion_usuario.sql`: crea el usuario de la API 
 3. `datos_prueba.sql`: carga usuarios, catálogo, habilidades y proyectos de prueba.
--- La contraseña de `creacion_usuario.sql` tiene que ser la misma que `DB_PASSWORD` en el `.env`.
+
+**Nota:** La contraseña de `creacion_usuario.sql` tiene que ser la misma que `DB_PASSWORD` en el `.env`.
 
 ## Ejecución
 
@@ -112,26 +113,27 @@ Con la API prendida, abrir `front/index.html` en el navegador
 
 ## Endpoints de la API
 
-| Método | Ruta | Token | Descripción |
-|---|---|---|---|
-| `POST` | `/auth/registro` | No | Registra un usuario |
-| `POST` | `/auth/login` | No | Inicia sesión y devuelve el JWT |
-| `GET` | `/lenguajes` | No | Catálogo de lenguajes (filtro `?nombre=`) |
-| `GET` | `/tecnologias` | No | Catálogo de tecnologías (filtro `?nombre=`) |
-| `GET` | `/portfolio` | No | Listado público de desarrolladores |
-| `PUT` | `/usuarios/{id}` | Sí (dueño) | Edita el propio perfil |
-| `GET` | `/habilidades` | Sí | Habilidades del usuario logueado |
-| `POST` | `/habilidades` | Sí | Agrega una habilidad (validada) |
-| `PUT` | `/habilidades` | Sí | Cambia el nivel de una habilidad |
-| `DELETE` | `/habilidades/{tipo}/{id}` | Sí | Elimina una habilidad |
-| `GET` | `/proyectos` | No | Lista los proyectos |
-| `GET` | `/proyectos/{id}` | No | Detalle de un proyecto |
-| `POST` | `/proyectos` | Sí | Crea un proyecto |
-| `PUT` | `/proyectos/{id}` | Sí (dueño) | Edita un proyecto |
-| `DELETE` | `/proyectos/{id}` | Sí (dueño) | Elimina un proyecto |
-| `GET` | `/` | No | Verifica que la API esté funcionando |
-| `PUT` | `/auth/password` | Sí | Cambia la contraseña del usuario logueado |
-| `GET` | `/portfolio/{id}` | No | Portfolio público de un desarrollador |
+|  Método  |            Ruta            | Token      | Descripción                                 |
+|----------|----------------------------|------------|---------------------------------------------|
+| `POST`   | `/auth/registro`           | No         | Registra un usuario                         |
+| `POST`   | `/auth/login`              | No         | Inicia sesión y devuelve el JWT             |
+| `GET`    | `/lenguajes`               | No         | Catálogo de lenguajes (filtro `?nombre=`)   |
+| `GET`    | `/tecnologias`             | No         | Catálogo de tecnologías (filtro `?nombre=`) |
+| `GET`    | `/portfolio`               | No         | Listado público de desarrolladores          |
+| `PUT`    | `/usuarios/{id}`           | Sí (dueño) | Edita el propio perfil                      |
+| `DELETE` | `/usuarios/{id}`           | Sí (dueño) | Elimina al usuario y sus datos              |
+| `GET`    | `/habilidades`             | Sí         | Habilidades del usuario logueado            |
+| `POST`   | `/habilidades`             | Sí         | Agrega una habilidad (validada)             |
+| `PUT`    | `/habilidades`             | Sí         | Cambia el nivel de una habilidad            |
+| `DELETE` | `/habilidades/{tipo}/{id}` | Sí         | Elimina una habilidad                       |
+| `GET`    | `/proyectos`               | No         | Lista los proyectos                         |
+| `GET`    | `/proyectos/{id}`          | No         | Detalle de un proyecto                      |
+| `POST`   | `/proyectos`               | Sí         | Crea un proyecto                            |
+| `PUT`    | `/proyectos/{id}`          | Sí (dueño) | Edita un proyecto                           |
+| `DELETE` | `/proyectos/{id}`          | Sí (dueño) | Elimina un proyecto                         |
+| `GET`    | `/`                        | No         | Verifica que la API esté funcionando        |
+| `PUT`    | `/auth/password`           | Sí         | Cambia la contraseña del usuario logueado   |
+| `GET`    | `/portfolio/{id}`          | No         | Portfolio público de un desarrollador       |
 
 - Las rutas con token requieren el header `Authorization: Bearer <token>`.
 - "Dueño" significa que solo el usuario que creó el recurso puede modificarlo: si no, responde **403**.
@@ -139,16 +141,16 @@ Con la API prendida, abrir `front/index.html` en el navegador
 
 ### Códigos de respuesta
 
-| Código | Significado |
-|---|---|
-| 200 / 201 | OK / creado |
-| 400 | Datos inválidos (no cumplen el JSON Schema) |
-| 401 | Falta el token, o es inválido o está vencido |
-| 403 | El recurso pertenece a otro usuario, o la contraseña actual es incorrecta |
-| 404 | El recurso no existe |
-| 405 | Método no permitido (catálogo) |
-| 409 | Dato duplicado (por ejemplo, email ya registrado) |
-| 503 | La base de datos no está disponible |
+| Código    | Significado                                                               |
+|-----------|---------------------------------------------------------------------------|
+| 200 / 201 | OK / creado                                                               |
+| 400       | Datos inválidos (no cumplen el JSON Schema)                               |
+| 401       | Falta el token, o es inválido o está vencido                              |
+| 403       | El recurso pertenece a otro usuario, o la contraseña actual es incorrecta |
+| 404       | El recurso no existe                                                      |
+| 405       | Método no permitido (catálogo)                                            |
+| 409       | Dato duplicado (por ejemplo, email ya registrado)                         |
+| 503       | La base de datos no está disponible                                       |
 
 
 ## Pruebas con Bruno
@@ -157,14 +159,14 @@ Con la API prendida, abrir `front/index.html` en el navegador
 2. Elegir el entorno **`local`**.
 3. Con la API prendida, clic derecho en una carpeta → **Run**.
 
-| Carpeta | Qué prueba |
-|---|---|
-| `01 Auth` | Registro y login (OK, email repetido, contraseña corta o incorrecta) |
-| `02 Catalogo` | Ver lenguajes y tecnologías; el POST se rechaza con 405 |
-| `03 Habilidades` | Agregar, ver, editar y borrar habilidades |
-| `04 Proyectos` | Crear, editar y borrar proyectos, y el control de dueño (403) |
-| `05 Portfolio` | Listado público, portfolio de Ana e id inexistente (404) |
-| `06 Usuarios` | Editar el nombre, control de dueño (403) y cambio de contraseña |
+| Carpeta          | Qué prueba                                                           |
+|------------------|----------------------------------------------------------------------|
+| `01 Auth`        | Registro y login (OK, email repetido, contraseña corta o incorrecta) |
+| `02 Catalogo`    | Ver lenguajes y tecnologías; el POST se rechaza con 405              |
+| `03 Habilidades` | Agregar, ver, editar y borrar habilidades                            |
+| `04 Proyectos`   | Crear, editar y borrar proyectos, y el control de dueño (403)        |
+| `05 Portfolio`   | Listado público, portfolio de Ana e id inexistente (404)             |
+| `06 Usuarios`    | Editar el nombre, control de dueño (403) y cambio de contraseña      |
 
 ### Carpeta 01 Auth
 <img src="docs/img/01-Auth.jpg" alt="Imagen de prueba en bruno carpeta 01 - Auth" width="400">
@@ -186,11 +188,11 @@ Con la API prendida, abrir `front/index.html` en el navegador
 
 ## Documentación
 
-`docs/`: 
- - img/(imagenes de capturas de prueba en Bruno)
- - UML (clases, entidad-relación, secuencia), 
- decisiones de diseño, estructura del proyecto,
- - protocolo_integración (primer fase de organización para el grupo donde definimos las formas y herramientas de trabajo además de la nomenclatura que usamos)
+Dentro de la carpeta `docs/` se encuentra:
+- **`UML/`**: Diagramas de clases, entidad-relación y secuencia del sistema.
+- **`USO_IA.md`**: Registro formal del uso de herramientas de inteligencia artificial según pautas de la cátedra.
+- **`protocolo_integracion.md`**: Organización inicial del equipo, herramientas de trabajo y convenciones de nomenclatura.
+- **`img/`**: Capturas respaldatorias de las pruebas ejecutadas en Bruno.
 
 ---
 
