@@ -552,9 +552,7 @@ pie{
 }
 
 /* Baja de la cuenta: recuadro rojo y botón rojo */
-#baja hr {
-    display: none;
-}
+
 #baja .dato:has(#btn-eliminar-cuenta) {
     margin-top: 16px;
     padding: 16px;
@@ -656,11 +654,6 @@ pie{
     margin-top: 0;
 }
 
-/* El título de proyectos alineado arriba con la tarjeta de habilidades */
-.contenedor:has(#perfil-proyectos) h2 {
-    margin-top: 0 !important;
-}
-
 /* Habilidades bajan lo mismo que ocupa el título de proyectos, así quedan alineadas */
 .contenedor:has(#perfil-proyectos) > .tarjeta:not(:has(#perfil-nombre)) {
     margin-top: calc(1.5rem * 1.25 + 0.5rem);
@@ -675,7 +668,70 @@ pie{
     font-size: 0.9rem;
     margin-top: 6px;
 }
+/* ---------- Estilos que antes estaban inline en los HTML ---------- */
 
+/* Login y registro: tarjeta angosta y centrada */
+.tarjeta--angosta {
+    max-width: 520px;
+    margin: 20px auto;
+}
+
+/* Panel: bio */
+#ver-bio {
+    align-items: flex-start;
+}
+#valor-bio {
+    white-space: pre-wrap;
+    flex-grow: 1;
+}
+#form-bio {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+#bio {
+    width: 100%;
+    resize: vertical;
+}
+.bio__acciones {
+    display: flex;
+    gap: 8px;
+}
+
+/* Panel: separación de las listas y del formulario de proyecto */
+#lista-habilidades,
+#lista-proyectos,
+#form-proyecto {
+    margin-top: 20px;
+}
+
+/* Panel: recuadro de los links del proyecto */
+#form-proyecto fieldset {
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+}
+
+/* Panel: baja de la cuenta */
+.baja__contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.baja__contenido p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+/* Perfil público: bio dentro de la franja verde
+   (lleva .tarjeta:has(#perfil-nombre) adelante para ganarle a la regla de los <p> de la franja) */
+.tarjeta:has(#perfil-nombre) #perfil-bio {
+    margin-top: 15px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    white-space: pre-wrap;
+}
 
 /*media querys */
 
@@ -710,7 +766,6 @@ pie{
         padding: 16px;
         margin: 16px auto;
         width: 100%;
-        box-sizing: border-box;
     }
 
 
@@ -719,29 +774,29 @@ pie{
         padding: 16px;
     }
 
-    /* etiqueta y habilidades */
-    .dato {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-
     .dato__etiqueta {
         margin-bottom: 4px;
-        width: 100%;
+    }
+
+    /* Formulario de proyecto en una columna */
+    #form-proyecto {
+        grid-template-columns: 1fr;
+    }
+
+    /* Perfil: en una columna */
+    .contenedor:has(#perfil-proyectos) > .tarjeta:not(:has(#perfil-nombre)) {
+        margin-top: 0;
     }
 
     /* Botones de los proyectos */
-    .tarjeta .btn, 
-    .tarjeta .btn--secundario {
+    .tarjeta .btn {
         display: block;
         width: 100%;
         text-align: center;
-        margin-right: 0;
         margin-bottom: 10px;
-        box-sizing: border-box;
     }
 }
+
 
 /* Ajuste para celulares chicos */
 @media (max-width: 480px) {
