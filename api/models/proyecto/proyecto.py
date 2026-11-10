@@ -25,8 +25,21 @@ class Proyecto(ModeloBase):
         if faltantes:
             raise DatosNoValidosError(f"No existen en el catálogo de {nombre}: {sorted(faltantes)}")
 
+    @staticmethod
+    def _validar_fechas(datos):
+        fecha_creacion = datos.get('fecha_creacion')
+        fecha_fin = datos.get('fecha_fin')
+        fecha_limite = datos.get('fecha_limite')
+
+        if fecha_creacion:
+            if fecha_fin and fecha_fin < fecha_creacion:
+                raise DatosNoValidosError("La fecha de fin no puede ser anterior a la de creación")
+            if fecha_limite and fecha_limite < fecha_creacion:
+                raise DatosNoValidosError("La fecha límite no puede ser anterior a la de creación")
+
     @classmethod
     def post_proyecto(cls, datos):
+        cls._validar_fechas(datos)
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -136,6 +149,7 @@ class Proyecto(ModeloBase):
             
     @classmethod
     def actualizar(cls, id_proyecto, datos):
+        cls._validar_fechas(datos)
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         

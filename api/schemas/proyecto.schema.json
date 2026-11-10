@@ -26,12 +26,14 @@
     "lenguajes_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
     "tecnologias_ids": {
       "type": "array",
       "items": {"type": "integer","minimum": 1},
+      "minItems": 1,
       "uniqueItems": true
     },
 
@@ -55,6 +57,6 @@
     }
   },
 
-  "required": ["nombre", "descripcion", "etapa", "fecha_creacion"],
+  "required": ["nombre", "descripcion", "etapa", "fecha_creacion", "tecnologias_ids", "lenguajes_ids"],
   "additionalProperties": false
 }

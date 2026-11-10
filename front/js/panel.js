@@ -493,23 +493,37 @@ formProyecto.addEventListener("submit", (e) => {
     // Construcción del JSON a enviar
     // se toman valores de fechas
     const etapaActual = document.getElementById("proyecto-etapa").value;
-    const fechaLimite = document.getElementById("proyecto-fecha-limite").value;
+    const inputLimite = document.getElementById("proyecto-fecha-limite").value;
     const proyectoId = document.getElementById("proyecto-id").value;
 
-    //recupera la fecha original si se está editando, o genera la actual si es nuevo
-    let fechaCreacion;
+    const fechaLimite = (inputLimite === "") ? null : inputLimite;
+
+    //tomamos fecha de hoy con el nuevo método
+    const hoy = new Date();
+    const hoyLocal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+    //toma la fecha de creación, o la de hoy si es nuevo
+    let fechaCreacion = hoyLocal;
     if (proyectoId) {
         const proy = misProyectosActuales.find(p => p.id === Number(proyectoId));
-        // convierte el formato a YYYY-MM-DD
-        fechaCreacion = new Date(proy.fecha_creacion).toISOString().split('T')[0];
-    } else {
-        fechaCreacion = new Date().toISOString().split('T')[0];
+        if (proy && proy.fecha_creacion) {
+            const d = new Date(proy.fecha_creacion);
+            fechaCreacion = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
     }
 
-    // si se marca como finalizado, se toma la fecha de fin
-    const fechaFin = (etapaActual === "finalizado") 
-        ? new Date().toISOString().split('T')[0] 
-        : null;
+    const fechaFin = (etapaActual === "finalizado") ? hoyLocal : null;
+
+    // validador de fechas
+    if (fechaLimite && fechaLimite < fechaCreacion) {
+        errorProyecto.textContent = "La fecha límite no puede ser anterior a la fecha de creación.";
+        return;
+    }
+
+    if (fechaFin && fechaFin < fechaCreacion) {
+        errorProyecto.textContent = "La fecha de finalización no puede ser anterior a la fecha de creación.";
+        return;
+    }
 
     // Construcción del JSON de proyecto a cargar
     const datosProyecto = {
@@ -517,7 +531,7 @@ formProyecto.addEventListener("submit", (e) => {
         descripcion: document.getElementById("proyecto-descripcion").value.trim(),
         etapa: etapaActual,
         fecha_creacion: fechaCreacion,
-        fecha_limite: fechaLimite ? fechaLimite : null, //fecha limite opcional
+        fecha_limite: fechaLimite, 
         fecha_fin: fechaFin,
         lenguajes_ids: lenguajesIds,
         tecnologias_ids: tecnologiasIds,
