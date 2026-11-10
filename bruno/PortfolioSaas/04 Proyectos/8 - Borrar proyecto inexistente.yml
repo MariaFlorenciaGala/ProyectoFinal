@@ -1,7 +1,7 @@
 info:
   name: 8 - Borrar proyecto inexistente
   type: http
-  seq: 14
+  seq: 15
 
 http:
   method: DELETE

@@ -15,6 +15,7 @@ http:
            "etapa": "en_desarrollo",
            "fecha_creacion": "2026-10-29",
            "lenguajes_ids": [1, 2],
+           "tecnologias_ids": [1,2],
            "links": [{ "tipo": "repositorio", "url": "https://github.com/ana/prueba" }]
          }
   auth:
