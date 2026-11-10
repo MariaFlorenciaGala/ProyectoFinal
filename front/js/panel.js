@@ -576,52 +576,89 @@ function cargarMisProyectos() {
                 return;
             }
 
-            // inyección del html de todos los proyectos
-            listaProyectos.innerHTML = misProyectosActuales.map(proy => {
-                // aux para formatear la fecha a DD/MM/YYYY
-                const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC' }) : null;
-                
-                // texto de las fechas
-                let infoFechas = `<small style="display: block; color: #666; margin-top: 4px;">`;
-                infoFechas += `Creado: ${formatear(proy.fecha_creacion)}`; //muestra fecha creacion
-                if (proy.fecha_actualizacion) infoFechas += ` | Actualizado: ${formatear(proy.fecha_actualizacion)}`; // última actualización
-                if (proy.fecha_limite) infoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`; //muestra fecha limite si hay
-                if (proy.fecha_fin) infoFechas += ` | Finalizado: ${formatear(proy.fecha_fin)}`; //fecha de finalización
-                infoFechas += `</small>`;
+            // limpieza del inner anterior
+            listaProyectos.innerHTML = "";
 
-                const nombresEtapas = {
-                    "planificacion": "Planificación",
-                    "en_desarrollo": "En Desarrollo",
-                    "en_pausa": "En Pausa",
-                    "testing": "Testing",
-                    "produccion": "Producción",
-                    "mantenimiento": "Mantenimiento",
-                    "finalizado": "Finalizado"
-                };
+            // formateador con UTC
+            const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', {timeZone: 'UTC'}) : null;
 
-                return `
-                <div class="dato__fila" style="margin-bottom: 15px; flex-wrap: wrap;">
-                    <div style="flex-grow: 1;">
-                        <span class="dato__valor" style="display: block;">
-                            <strong>${proy.nombre}</strong> <span style="font-size: 0.9em; color: #555;">(${nombresEtapas[proy.etapa] || proy.etapa})</span>
-                        </span>
-                        ${infoFechas}
-                    </div>
-                    <div>
-                        <button type="button" class="btn btn--secundario" onclick="editarProyecto(${proy.id})">Editar</button>
-                        <button type="button" class="btn-icono" style="margin-left: 10px;" onclick="borrarProyecto(${proy.id})">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-                `;
-            }).join('');
+            const nombresEtapas = {
+                "planificacion": "Planificación",
+                "en_desarrollo": "En Desarrollo",
+                "en_pausa": "En Pausa",
+                "testing": "Testing",
+                "produccion": "Producción",
+                "mantenimiento": "Mantenimiento",
+                "finalizado": "Finalizado"
+            };
+
+            misProyectosActuales.forEach(proy => {
+                // fila del proyecto
+                const fila = document.createElement("div");
+                fila.className = "dato__fila";
+                fila.style.cssText = "margin-bottom: 15px; flex-wrap: wrap;";
+
+                // columna izquierda: nombre, etapa y fechas
+                const info = document.createElement("div");
+                info.style.flexGrow = "1";
+
+                const valor = document.createElement("span");
+                valor.className = "dato__valor";
+                valor.style.display = "block";
+
+                const nombre = document.createElement("strong");
+                nombre.textContent = proy.nombre;
+
+                const etapa = document.createElement("span");
+                etapa.style.cssText = "font-size: 0.9em; color: #555;";
+                etapa.textContent = ` (${nombresEtapas[proy.etapa] || proy.etapa})`;
+
+                valor.append(nombre, etapa);
+
+                // fecha de actualización agregada
+                let textoFechas = `Creado: ${formatear(proy.fecha_creacion)}`;
+                if (proy.fecha_actualizacion) textoFechas += ` | Actualizado: ${formatear(proy.fecha_actualizacion)}`;
+                if (proy.fecha_limite) textoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`;
+                if (proy.fecha_fin) textoFechas += ` | Finalizado: ${formatear(proy.fecha_fin)}`;
+
+                const fechas = document.createElement("small");
+                fechas.style.cssText = "display: block; color: #666; margin-top: 4px;";
+                fechas.textContent = textoFechas;
+
+                info.append(valor, fechas);
+
+                // columna derecha: botones
+                const acciones = document.createElement("div");
+
+                const btnEditar = document.createElement("button");
+                btnEditar.type = "button";
+                btnEditar.className = "btn btn--secundario";
+                btnEditar.textContent = "Editar";
+                btnEditar.addEventListener("click", () => editarProyecto(proy.id));
+
+                const btnBorrar = document.createElement("button");
+                btnBorrar.type = "button";
+                btnBorrar.className = "btn-icono";
+                btnBorrar.style.marginLeft = "10px";
+                btnBorrar.setAttribute("aria-label", "Borrar proyecto");
+                btnBorrar.innerHTML = `
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>`;
+                btnBorrar.addEventListener("click", () => borrarProyecto(proy.id));
+
+                acciones.append(btnEditar, btnBorrar);
+
+                fila.append(info, acciones);
+                listaProyectos.appendChild(fila);
+            });
         })
         .catch(error => {
             actualizarEstadoConexion(error.status !== undefined);
-            listaProyectos.innerHTML = `<p class="form__error">Error al cargar proyectos: ${error.message}</p>`;
+            const mensaje = document.createElement("p");
+            mensaje.className = "form__error";
+            mensaje.textContent = `Error al cargar proyectos: ${error.message}`;
+            listaProyectos.replaceChildren(mensaje);
         });
 }
 
