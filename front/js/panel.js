@@ -570,6 +570,7 @@ function cargarMisProyectos() {
                 // texto de las fechas
                 let infoFechas = `<small style="display: block; color: #666; margin-top: 4px;">`;
                 infoFechas += `Creado: ${formatear(proy.fecha_creacion)}`; //muestra fecha creacion
+                if (proy.fecha_actualizacion) infoFechas += ` | Actualizado: ${formatear(proy.fecha_actualizacion)}`; // última actualización
                 if (proy.fecha_limite) infoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`; //muestra fecha limite si hay
                 if (proy.fecha_fin) infoFechas += ` | Finalizado: ${formatear(proy.fecha_fin)}`; //fecha de finalización
                 infoFechas += `</small>`;

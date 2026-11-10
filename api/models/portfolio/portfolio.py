@@ -32,7 +32,7 @@ class Portfolio:
 
             # obtener proyectos
             cursor.execute("""
-                SELECT id, nombre, descripcion, etapa, fecha_creacion, fecha_fin, fecha_limite
+                SELECT id, nombre, descripcion, etapa, fecha_creacion, fecha_fin, fecha_limite, fecha_actualizacion
                 FROM proyectos WHERE id_usuario = %s
             """, (id_usuario,))
             proyectos = cursor.fetchall()
