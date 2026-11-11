@@ -39,7 +39,7 @@
 
           <!-- edición nombre -->
           <form class="dato__fila" id="form-perfil" hidden novalidate>
-            <input id="nombre" type="text" aria-label="Nombre" style="flex-grow: 1;" />
+            <input id="nombre" type="text" aria-label="Nombre" />
             <button type="submit" class="btn">Guardar</button>
             <button type="button" class="btn btn--secundario" id="btn-cancelar">Cancelar</button>
           </form>
@@ -51,17 +51,17 @@
           <span class="dato__etiqueta">Biografía</span>
           
           <!-- lectura bio -->
-          <div class="dato__fila" id="ver-bio" style="align-items: flex-start;">
-            <span class="dato__valor" id="valor-bio" style="white-space: pre-wrap; flex-grow: 1;"></span>
+          <div class="dato__fila" id="ver-bio">
+            <span class="dato__valor" id="valor-bio"></span>
             <button type="button" class="btn-icono" id="btn-editar-bio" aria-label="Editar biografía" title="Editar">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>
             </button>
           </div>
 
           <!-- edición bio -->
-          <form id="form-bio" hidden novalidate style="display: flex; flex-direction: column; gap: 12px;">
-            <textarea id="bio" aria-label="Biografía" rows="4" style="width: 100%; resize: vertical;"></textarea>
-            <div style="display: flex; gap: 8px;">
+          <form id="form-bio" hidden novalidate >
+            <textarea id="bio" aria-label="Biografía" rows="4"  resize: vertical;"></textarea>
+            <div class="bio__acciones">
               <button type="submit" class="btn">Guardar</button>
               <button type="button" class="btn btn--secundario" id="btn-cancelar-bio">Cancelar</button>
             </div>
@@ -144,7 +144,7 @@
 
         </form>
 
-        <div id="lista-habilidades" style="margin-top: 20px;">
+        <div id="lista-habilidades">
           <!-- Acá se van a ver las habilidades con los botones de editar y eliminar -->
         </div>
       </section>
@@ -154,9 +154,9 @@
         <button id="btn-nuevo-proyecto" class="btn">Nuevo Proyecto</button>
 
         <!-- Contenedor donde se inyecta la lista de proyectos del dev -->
-        <div id="lista-proyectos" style="margin-top: 20px;"></div>
+        <div id="lista-proyectos"></div>
         
-        <form id="form-proyecto" hidden style="margin-top: 20px;" novalidate>
+        <form id="form-proyecto" hidden novalidate>
             <input type="hidden" id="proyecto-id">
             
             <div class="dato">
@@ -197,7 +197,7 @@
                 <select id="proyecto-tecnologias" multiple required></select>
             </div>
             
-            <fieldset style="margin: 16px 0; padding: 12px; border: 1px solid #ccc;">
+            <fieldset>
                 <legend class="dato__etiqueta">Links del Proyecto</legend>
                 
                 <!-- Contenedor vacío donde JS inyectará las filas -->
@@ -214,11 +214,10 @@
 
       <section id="baja">
         <!-- Baja de la cuenta -->
-        <hr style="margin: 24px 0; border: none; border-top: 1px solid #333;">
         <div class="dato">
         <span class="dato__etiqueta">Baja de la cuenta</span>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <p style="margin: 0; font-size: 0.9rem; color: #888;">
+          <div class="baja__contenido">
+            <p >
               ATENCIÓN: Al eliminar tu cuenta se borrarán permanentemente tu perfil, habilidades y proyectos.
             </p>
             <div>

@@ -376,9 +376,12 @@ function cargarMisHabilidades() {
                 listaHabilidades.appendChild(divFila);
             });
         })
-        .catch(error => {
+                .catch(error => {
             actualizarEstadoConexion(error.status !== undefined);
-            listaHabilidades.innerHTML = `<p class="form__error">Error al traer tus datos: ${error.message}</p>`;
+            const mensaje = document.createElement("p");
+            mensaje.className = "form__error";
+            mensaje.textContent = `Error al traer tus datos: ${error.message}`;
+            listaHabilidades.replaceChildren(mensaje);
         });
 }
 
@@ -424,6 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Función para insertar filas de links
 function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
+    // 1) la fila se arma sin datos del usuario
     const html = `
         <div class="fila-link" style="display: flex; gap: 8px; margin-bottom: 8px;">
             <select class="link-tipo">
@@ -444,6 +448,7 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
     fila.querySelector(".link-tipo").value = tipoSeleccionado;
     fila.querySelector(".link-url").value = urlIngresada;
 }
+
 
 btnAgregarLink.addEventListener("click", () => {
     agregarFilaLink();
