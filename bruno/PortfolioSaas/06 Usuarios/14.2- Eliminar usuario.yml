@@ -1,7 +1,7 @@
 info:
   name: 14.2- Eliminar usuario
   type: http
-  seq: 17
+  seq: 18
 
 http:
   method: DELETE

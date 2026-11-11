@@ -1,0 +1,30 @@
+info:
+  name: 1.1- Editar nombre INVALIDO
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/usuarios/{{ana_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": ""
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

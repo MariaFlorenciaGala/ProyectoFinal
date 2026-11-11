@@ -275,6 +275,25 @@ if (formHabilidad) {
             }
             return;
         }
+                // Validación frontend antes de mandar la petición
+        if (!tipo || !idItem || !nivel) {
+            if (errorHabilidad) {
+                errorHabilidad.textContent = "Completá todos los campos: Tipo, Ítem y Nivel.";
+            }
+            return;
+        }
+
+        // Si ya tiene esa habilidad, no la mandamos
+        const yaExiste = misHabilidadesOriginales.some(
+            h => h.tipo === tipo && Number(h.id_item_catalogo) === Number(idItem)
+        );
+
+        if (yaExiste) {
+            if (errorHabilidad) {
+                errorHabilidad.textContent = "Ya tenés esa habilidad. Podés cambiarle el nivel desde la lista.";
+            }
+            return;
+        }
 
         const nuevaHabilidad = {
             tipo: tipo,

@@ -1,7 +1,7 @@
 info:
   name: 8- Cambio de contraseña con actual incorrecta
   type: http
-  seq: 9
+  seq: 10
 
 http:
   method: PUT
