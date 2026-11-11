@@ -65,4 +65,11 @@ if (token) {
         localStorage.clear();
         location.reload();
     });
+
+    // cambia la redirección del botón de la portada si el usuario inició sesión
+    const btnPortada = document.querySelector("#btn-portada");
+    if (btnPortada) {
+        btnPortada.href = "panel.html";
+        btnPortada.textContent = "Ir a mi panel";
+    }
 }
