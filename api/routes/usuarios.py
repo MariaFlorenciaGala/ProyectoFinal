@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from api.models.usuario.usuario import Usuario
-from api.utils.decoradores import requiere_autenticacion
+from api.utils.decoradores import requiere_autenticacion, validar_json
 
 
 usuarios_bp = Blueprint('usuarios', __name__)
@@ -16,11 +16,8 @@ def obtener_usuario(id, identidad):
 
 @usuarios_bp.put('/usuarios/<int:id>')
 @requiere_autenticacion()
-def editar_usuario(id, identidad):
-    datos = request.get_json()
-    if not datos:
-        return jsonify({"error": "No se enviaron datos"}), 400
-
+@validar_json(Usuario.validar_edicion) #Asi corrobora que se ingresen datos válidos al querer modificar un usuartio
+def editar_usuario(id, identidad, datos):
     usuario = Usuario.actualizar(id, datos)
     return jsonify(usuario.to_json()), 200
 
