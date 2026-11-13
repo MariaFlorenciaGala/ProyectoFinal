@@ -29,7 +29,7 @@ proyectoGit/
 ├── bruno/          # Colección de pruebas de Bruno
 ├── docs/           # Documentación del proyecto
 │   ├── UML         # Diagrama del proyecto 
-│   ├── uso_ia      # Uso de la inteligencia artificial
+│   ├── USO_IA.md   # Uso de la inteligencia artificial
 │   └── img/        # Capturas de las pruebas en Bruno
 ├── settings/       # Scripts SQL y requirements.txt
 ├── .env.example    # Modelo de variables de entorno
@@ -66,7 +66,7 @@ pip install -r settings/requirements.txt
 Copiar `.env.example` como `.env` y completar los valores:
 
 | Variable             | Descripción |
-|----------------------|--- -------------------------------------------------|
+|----------------------|-----------------------------------------------------|
 | `DB_HOST`            | Servidor de MySQL (ej. localhost)                   |
 | `DB_PORT`            | Puerto de MySQL (por defecto 3306)                  |
 | `DB_USER`            | Usuario de la base que usa la API                   |
@@ -167,6 +167,7 @@ Con la API prendida, abrir `front/index.html` en el navegador
 | `04 Proyectos`   | Crear, editar y borrar proyectos, y el control de dueño (403)        |
 | `05 Portfolio`   | Listado público, portfolio de Ana e id inexistente (404)             |
 | `06 Usuarios`    | Editar el nombre, control de dueño (403) y cambio de contraseña      |
+| `07 Fechas`      | Fechas válidas, fin y límite anteriores a la creación, formato inválido y fecha inexistente |
 
 ### Carpeta 01 Auth
 <img src="docs/img/01-Auth.jpg" alt="Imagen de prueba en bruno carpeta 01 - Auth" width="400">
@@ -186,6 +187,9 @@ Con la API prendida, abrir `front/index.html` en el navegador
 ### Carpeta 06 Usuarios
 <img src="docs/img/06-Usuarios.jpg" alt="Imagen de prueba en bruno carpeta 06 Usuarios" width="400">
 
+### Carpeta 07 Fechas
+<img src="docs/img/07-Fechas.jpg" alt="Imagen de prueba en bruno carpeta 07 Fechas" width="400">
+
 ## Documentación
 
 Dentro de la carpeta `docs/` se encuentra:
@@ -195,6 +199,11 @@ Dentro de la carpeta `docs/` se encuentra:
 - **`img/`**: Capturas respaldatorias de las pruebas ejecutadas en Bruno.
 
 ---
+## Decisiones de diseño
+
+- **Catálogo como copia local:** al iniciar, la API trae los lenguajes y tecnologías de la API del profesor y los guarda en la base con el mismo id (`ON DUPLICATE KEY UPDATE`). Así no dependemos de esa API en cada pedido. Desde nuestra API el catálogo es de solo lectura (405).
+- **Etapas del proyecto:** la consigna propone formulación, modelado, implementación, testing, producción y mantenimiento, o una clasificación equivalente. Unimos formulación y modelado en `planificacion`, llamamos `en_desarrollo` a la implementación y agregamos `en_pausa` (proyectos frenados sin terminar) y `finalizado` (proyectos terminados que no siguen en producción ni mantenimiento, en línea con la `fecha_fin`).
+- **Registro de errores:** los errores no controlados se guardan en `api.log` sin cortar la ejecución de la API.
 
 ## Integrantes del grupo
 
