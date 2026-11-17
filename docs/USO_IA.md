@@ -58,9 +58,29 @@ Durante el desarrollo usamos herramientas de inteligencia artificial como apoyo 
 
 ## Antonela Sánchez
 
-**Problema:** *[completar]*
-**IA utilizada:** *[completar]*
-**Uso de la respuesta:** *[completar]*
+**Problema:** las tarjetas de habilidades en la interfaz web mostraban un `undefined` en lugar del nombre del lenguaje, ya que la base solo almacenaba el ID numérico.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** la IA sugirió modificar el método `mostrar_habilidades_por_usuario` en Flask para incorporar un `JOIN` relacional entre la tabla de habilidades y los catálogos locales, permitiendo devolver el campo `item_nombre` listo para renderizar.
+
+**Problema:** desincronización de parámetros y errores (400 Bad Request, "failed to fetch" y referencias no definidas) al guardar, actualizar y borrar habilidades.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** usamos la IA para depurar la comunicación entre `panel.js`, `api.js` y el backend. Ajustamos las propiedades del JSON (ej. `id_item_catalogo` en lugar de `item_id`), corregimos las rutas que exigían múltiples parámetros en la URL para el DELETE, y unificamos el objeto del PUT para que coincida con lo que esperaba el validador.
+
+**Problema:** estructurar y ajustar los estilos CSS del frontend, especialmente para organizar la maquetación del panel de control.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** la IA me ayudó a resolver problemas de alineación utilizando Flexbox, a corregir comportamientos de desbordamiento en las tarjetas de habilidades/proyectos, y a definir reglas visuales para que la interfaz sea limpia y se adapte correctamente a distintos tamaños de pantalla.
+
+**Problema:** comprender el flujo de ejecución y cómo se conecta la interfaz visual (HTML) con la lógica de los archivos JavaScript (`api.js` y `panel.js`).
+**IA utilizada:** Gemini
+**Uso de la respuesta:** la IA me explicó de manera didáctica cómo funciona la manipulación del DOM y la captura de eventos. Me ayudó a entender paso a paso cómo se enlazan las acciones del usuario en el frontend con las funciones específicas en los `.js` para procesar los datos y actualizar la pantalla.
+
+**Problema:** comprender cómo se comunican los archivos JavaScript del frontend (`api.js` y `panel.js`) con las rutas de la API en el backend. También 
+**IA utilizada:** Gemini
+**Uso de la respuesta:** además de las clases del profesor, la IA me explicó nuevamente, paso a paso, el flujo de las peticiones HTTP utilizando `fetch`. Me ayudó a entender cómo armar las URLs correctas, cómo enviar los datos empaquetados en formato JSON desde el cliente, y cómo capturar y procesar las respuestas del servidor para que la interfaz se actualice tras cada acción.
+
+**Problema:** estructurar, redactar y organizar la documentación técnica del proyecto, ya que el equipo necesitaba presentar los informes de forma prolija y formal.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** la IA nos asistió en la creación, maquetado y organización de los archivos de documentación en formato Markdown (`.md`). Nos ayudó a redactar y estructurar el protocolo de integración de Git, los UMLs y este mismo registro de uso, asegurando que la presentación visual y técnica sea de nivel profesional.
 
 ---
 
