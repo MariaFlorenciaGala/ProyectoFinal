@@ -202,7 +202,9 @@ Dentro de la carpeta `docs/` se encuentra:
 ## Decisiones de diseño
 
 - **Catálogo como copia local:** al iniciar, la API trae los lenguajes y tecnologías de la API del profesor y los guarda en la base con el mismo id (`ON DUPLICATE KEY UPDATE`). Así no dependemos de esa API en cada pedido. Desde nuestra API el catálogo es de solo lectura (405).
+
 - **Etapas del proyecto:** la consigna propone formulación, modelado, implementación, testing, producción y mantenimiento, o una clasificación equivalente. Unimos formulación y modelado en `planificacion`, llamamos `en_desarrollo` a la implementación y agregamos `en_pausa` (proyectos frenados sin terminar) y `finalizado` (proyectos terminados que no siguen en producción ni mantenimiento, en línea con la `fecha_fin`).
+
 - **Registro de errores:** los errores no controlados se guardan en `api.log` sin cortar la ejecución de la API.
 
 ## Integrantes del grupo
