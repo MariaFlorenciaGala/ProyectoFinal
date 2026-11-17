@@ -42,10 +42,6 @@ Durante el desarrollo usamos herramientas de inteligencia artificial como apoyo 
 **IA utilizada:** Claude
 **Uso de la respuesta:** la IA indicó que los tests dependen del orden y de los datos que quedan en la base de corridas anteriores, por ejemplo un usuario ya registrado o un proyecto ya borrado. Recreamos la base con los datos de prueba antes de cada corrida completa.
 
-**Problema:** al revisar un *pull request*, las fechas de los proyectos se veían un día antes.
-**IA utilizada:** Claude
-**Uso de la respuesta:** la IA explicó que Flask envía las fechas en formato `"Sun, 10 May 2026 00:00:00 GMT"` y que `new Date()` las pasa a la hora de Argentina, tres horas menos, con lo que quedan en el día anterior. La solución que quedó aplicada fue mostrarlas en UTC (`toLocaleDateString('es-AR', { timeZone: 'UTC' })` y `getUTC*` al cargar el formulario de edición).
-
 **Problema:** con la API corriendo, la página abierta con Live Server titilaba y se recargaba sola.
 **IA utilizada:** Claude
 **Uso de la respuesta:** la IA indicó que la API escribe en `api.log` dentro de la carpeta del proyecto y que Live Server recarga la página cada vez que cambia un archivo. Agregamos `**/*.log` a `liveServer.settings.ignoreFiles` en `.vscode/settings.json` y dejó de pasar.
@@ -86,8 +82,31 @@ Durante el desarrollo usamos herramientas de inteligencia artificial como apoyo 
 
 ## Sergio Yáñez
 
-**Problema:** *[completar]*
-**IA utilizada:** *[completar]*
-**Uso de la respuesta:** *[completar]*
+**Problema:** Al guardar o visualizar proyectos, las fechas aparecían con un día de atraso (por ej: se guardaba el 10, pero se mostraba el 9).
+**IA utilizada:** Gemini
+**Uso de la respuesta:** La IA explicó que este es un problema común de zonas horarias entre la base de datos (UTC) y JavaScript (hora local). Me indicó cómo forzar a toLocaleDateString a usar { timeZone: 'UTC' } en la lectura y cómo extraer el string YYYY-MM-DD directo en la escritura, evitando que el navegador del usuario reste 3 horas al procesar la fecha.
 
+**Problema:** La ruta PUT de /usuarios/<id> podía recibir un body vacío o campos erróneos sin fallar.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** Le pedí a la IA que me explicara cómo implementar el esquema requerido por la consigna. Me guió para crear el usuario_edicion.schema.json e integrarlo en mi clase Usuario usando el decorador @validar_json, delegándole la responsabilidad de rechazar peticiones inválidas antes de que lleguen a la lógica del modelo.
+
+**Problema:** Al hacer un pull request de los cambios de otra rama en perfil.js, se generó un conflicto en el código porque ambos habíamos tocado la misma zona del archivo (estilos vs visualización de biografía).
+**IA utilizada:** Gemini
+**Uso de la respuesta:** Consulté a la IA compartiendo una captura del código en github. Me indicó que no debía descartar ninguno, sino usar la opción "Accept both changes" y revisar la estructura HTML, logrando después de una hora (inserte sticker de llanto aquí) integrar la biografía que armé yo con los estilos y correcciones de email que sumó Flor.
+
+**Problema:** estructurar la generación dinámica del HTML para las tarjetas de proyectos sin depender de bloques gigantes de texto.
+**IA utilizada:** Gemini
+Uso de la respuesta: la IA me asistió para migrar la inyección de tarjetas de un innerHTML masivo hacia una estructura más limpia y segura usando document.createElement. Esto me permitió entender cómo construir el DOM nodo por nodo y asignar los addEventListener directamente a los botones de editar y borrar sin perder las referencias.
+
+**Problema:** comprender por qué ciertas pruebas en Bruno fallaban inesperadamente tras hacer cambios en el código de validación del backend.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** usé la IA para analizar los payloads enviados desde Bruno frente a los nuevos esquemas JSON. Me ayudó a detectar que los errores 400 se debían a que los tests no enviaban arreglos obligatorios (como tecnologias_ids), lo que me permitió ajustar las pruebas y entender mejor cómo estructurarlas.
+
+**Problema:** fallas de conexión y bloqueos entre la API y Laragon, lo que me llevó unas 3 horas resolver.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** utilicé la IA para revisar paso a paso las variables de entorno, la cadena de conexión de MySQL y los puertos de Laragon. Tras romperme la cabeza, depurar el código y descartar errores de sintaxis o de credenciales con la ayuda de la IA, intentar de todo, lo que finalmente resolvió el problema fue reiniciar la PC.
+
+**Problema:** manejar la información del usuario autenticado de forma limpia sin tener que consultar la base de datos repetidamente en cada función o pasar variables de más.
+**IA utilizada:** Gemini
+**Uso de la respuesta:** le pedí a la IA que me explicara cómo funcionaba el objeto global g de Flask. Con eso pude implementarlo para guardar los datos del usuario temporalmente durante el ciclo de vida de la petición (request), lo que facilitó muchísimo el manejo de la sesión en las rutas protegidas.
 ---
