@@ -275,13 +275,6 @@ if (formHabilidad) {
             }
             return;
         }
-                // Validación frontend antes de mandar la petición
-        if (!tipo || !idItem || !nivel) {
-            if (errorHabilidad) {
-                errorHabilidad.textContent = "Completá todos los campos: Tipo, Ítem y Nivel.";
-            }
-            return;
-        }
 
         // Si ya tiene esa habilidad, no la mandamos
         const yaExiste = misHabilidadesOriginales.some(
@@ -362,6 +355,7 @@ function cargarMisHabilidades() {
                 btnEliminar.className = "btn-icono"; 
                 btnEliminar.textContent = "Eliminar";
                 btnEliminar.style.marginLeft = "10px";
+                btnEliminar.setAttribute("aria-label", "Borrar habilidad");
                 btnEliminar.setAttribute("type", "button");
 
                 btnEliminar.innerHTML = `
