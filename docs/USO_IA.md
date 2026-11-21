@@ -108,5 +108,9 @@ Uso de la respuesta: la IA me asistió para migrar la inyección de tarjetas de 
 
 **Problema:** manejar la información del usuario autenticado de forma limpia sin tener que consultar la base de datos repetidamente en cada función o pasar variables de más.
 **IA utilizada:** Gemini
-**Uso de la respuesta:** le pedí a la IA que me explicara cómo funcionaba el objeto global g de Flask. Con eso pude implementarlo para guardar los datos del usuario temporalmente durante el ciclo de vida de la petición (request), lo que facilitó muchísimo el manejo de la sesión en las rutas protegidas.
+**Uso de la respuesta:** le pedí a la IA que me explicara cómo funcionaba el objeto global g de Flask. Con eso pude implementarlo para guardar los datos del usuario temporalmente durante el ciclo de vida de la petición (request), lo que facilitó muchísimo el manejo de la sesión en las rutas protegidas. Finalmente se decidió modificar esto y no se usa en la versión final del programa.
+
+**Problema:** complicaciones en el manejo de las rutas/endpoints, dificultades de organización con los compañeros, falta de modularización
+**IA utilizada:** Gemini
+**Uso de la respuesta:** Gemini sugirió la posibilidad de usar los Blueprints de Flask, dado que son un standar moderno y de fácil implementación
 ---
