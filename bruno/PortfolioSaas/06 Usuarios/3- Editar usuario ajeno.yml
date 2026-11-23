@@ -1,7 +1,7 @@
 info:
   name: 3- Editar usuario ajeno
   type: http
-  seq: 4
+  seq: 5
 
 http:
   method: PUT

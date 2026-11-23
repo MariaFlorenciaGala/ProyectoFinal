@@ -1,0 +1,37 @@
+info:
+  name: 4 - Proyecto con fecha inválida
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/proyectos"
+  body:
+    type: json
+    data: |2-
+        {
+          "descripcion": "Tienda  de software",
+          "etapa": "produccion",
+          "fecha_creacion": "02-01-2026",
+          "fecha_fin": "2026-03-05",
+          "fecha_limite": null,
+          "nombre": "Test fechas",
+          "lenguajes_ids": [1],
+          "tecnologias_ids":[3]
+        }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

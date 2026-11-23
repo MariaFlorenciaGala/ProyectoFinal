@@ -57,7 +57,7 @@ const menuLinks = document.querySelector(".menu__links");
 if (token) {
     // si hay token cambian los botones
     menuLinks.innerHTML = `
-        <a href="panel.html" class="btn btn--secundario" ;">Mi Panel</a>
+        <a href="panel.html" class="btn btn--secundario">Mi Panel</a>
         <button id="btn-salir-index" class="btn">Cerrar Sesión</button>
     `;
     // cerrar sesión
@@ -65,4 +65,11 @@ if (token) {
         localStorage.clear();
         location.reload();
     });
+
+    // cambia la redirección del botón de la portada si el usuario inició sesión
+    const btnPortada = document.querySelector("#btn-portada");
+    if (btnPortada) {
+        btnPortada.href = "panel.html";
+        btnPortada.textContent = "Ir a mi panel";
+    }
 }

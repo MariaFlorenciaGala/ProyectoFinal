@@ -5,18 +5,16 @@ const email = localStorage.getItem("usuario_email");
 const bio = localStorage.getItem("usuario_bio");
 const usuarioId = localStorage.getItem("usuario_id");
 
-
-//Seguridad para que solo ingrese con token
+// Seguridad para que solo ingrese con token
 if (!token) {
   location.href = "login.html";
 }
-
 
 // Saludo con nombre
 const saludo = document.getElementById("saludo");
 saludo.textContent = "Hola, " + nombre;
 
-// Editar  informacion
+// Editar informacion
 const valorNombre = document.getElementById("valor-nombre");
 const valorEmail = document.getElementById("valor-email");
 const valorBio = document.getElementById("valor-bio");
@@ -33,10 +31,10 @@ const errorPerfil = document.getElementById("error-perfil");
 
 // Lápiz: pasar a modo edición
 document.getElementById("btn-editar").addEventListener("click", function () {
-  inputNombre.value = valorNombre.textContent;  // arranca con el nombre actual
+  inputNombre.value = valorNombre.textContent;
   verNombre.hidden = true;
   formPerfil.hidden = false;
-  inputNombre.focus();                          // pone el cursor en el campo
+  inputNombre.focus();
 });
 
 // Cancelar: volver al modo lectura sin guardar
@@ -62,8 +60,6 @@ formPerfil.addEventListener("submit", function (evento) {
     return;
   }
 
-  const usuarioId = localStorage.getItem("usuario_id");
-
   putUsuario(usuarioId, { nombre: nuevoNombre })
     .then(() => {
       actualizarEstadoConexion(true); 
@@ -84,8 +80,7 @@ formPerfil.addEventListener("submit", function (evento) {
     });
 });
 
-
-//edición de bio
+// edición de bio
 const verBio = document.getElementById("ver-bio");
 const formBio = document.getElementById("form-bio");
 const inputBio = document.getElementById("bio");
@@ -112,7 +107,6 @@ formBio.addEventListener("submit", function (evento) {
   errorBio.textContent = "";
 
   const nuevaBio = inputBio.value.trim();
-  const usuarioId = localStorage.getItem("usuario_id");
 
   putUsuario(usuarioId, { bio: nuevaBio })
     .then(() => {
@@ -134,11 +128,10 @@ formBio.addEventListener("submit", function (evento) {
 
 // Salir
 const btnSalir = document.getElementById("btn-salir");
-
-btnSalir.addEventListener("click",function(){
-    localStorage.clear(); // Limpia token, id, nombre y email de una vez
+btnSalir.addEventListener("click", function() {
+    localStorage.clear();
     location.href = "index.html";
-})
+});
 
 // ================ Cambio de contraseña ===============================
 const verPassword = document.getElementById("ver-password");
@@ -220,17 +213,28 @@ const selectNivel = document.getElementById("nivel-habilidad");
 const formHabilidad = document.getElementById("form-habilidad");
 const errorHabilidad = document.getElementById("error-habilidad");
 const listaHabilidades = document.getElementById("lista-habilidades");
+const contenedorAccionesHabilidades = document.getElementById("acciones-habilidades");
+const btnGuardarHabilidades = document.getElementById("btn-guardar-habilidades");
+const exitoHabilidades = document.getElementById("exito-habilidades");
+const errorHabilidadesGeneral = document.getElementById("error-habilidades-general");
 
-//Carga el catálogo al entrar
+let misHabilidadesOriginales = [];
+
+// Limpia los mensajes en pantalla
+function limpiarMensajesHabilidades() {
+    if (errorHabilidad) errorHabilidad.textContent = "";
+    if (exitoHabilidades) exitoHabilidades.textContent = "";
+    if (errorHabilidadesGeneral) errorHabilidadesGeneral.textContent = "";
+}
+
+// Carga el catálogo al entrar
 if (selectTipo) {
     selectTipo.addEventListener("change", () => {
-        const tipoElegido = selectTipo.value; // va a ser "lenguaje" o "tecnologia"
+        const tipoElegido = selectTipo.value;
         
-        //selector en estado de carga
         selectItem.innerHTML = '<option value="" disabled selected>Cargando...</option>';
         selectItem.disabled = true;
 
-        //elegimos el endpoint del profe
         const peticion = (tipoElegido === "lenguaje") ? getLenguajes() : getTecnologias();
 
         peticion
@@ -248,29 +252,56 @@ if (selectTipo) {
             })
             .catch(error => {
                 actualizarEstadoConexion(error.status !== undefined);
-                console.error("Falló la API del profe:", error);
-                if (errorHabilidad) errorHabilidad.textContent = "Error al cargar el catálogo de Carlos.";
+                console.error("Falló la API del catálogo:", error);
+                if (errorHabilidad) errorHabilidad.textContent = "Error al cargar el catálogo.";
             });
     });
 }
 
-//Guarda una habilidad nueva
+// Guarda una habilidad nueva (+ Añadir)
 if (formHabilidad) {
     formHabilidad.addEventListener("submit", function (evento) {
         evento.preventDefault();
+        limpiarMensajesHabilidades();
         
+        const tipo = selectTipo.value;
+        const idItem = selectItem.value;
+        const nivel = selectNivel.value;
+
+        // Validación frontend antes de mandar la petición
+        if (!tipo || !idItem || !nivel) {
+            if (errorHabilidad) {
+                errorHabilidad.textContent = "Completá todos los campos: Tipo, Ítem y Nivel.";
+            }
+            return;
+        }
+
+        // Si ya tiene esa habilidad, no la mandamos
+        const yaExiste = misHabilidadesOriginales.some(
+            h => h.tipo === tipo && Number(h.id_item_catalogo) === Number(idItem)
+        );
+
+        if (yaExiste) {
+            if (errorHabilidad) {
+                errorHabilidad.textContent = "Ya tenés esa habilidad. Podés cambiarle el nivel desde la lista.";
+            }
+            return;
+        }
+
         const nuevaHabilidad = {
-            tipo: selectTipo.value,
-            id_item_catalogo: Number(selectItem.value),
-            nivel: selectNivel.value
+            tipo: tipo,
+            id_item_catalogo: Number(idItem),
+            nivel: nivel
         };
 
         postHabilidad(nuevaHabilidad)
             .then(() => {
                 actualizarEstadoConexion(true);
                 formHabilidad.reset();
-                if (errorHabilidad) errorHabilidad.textContent = "";
-                console.log("Habilidad guardada correctamente.");            
+                selectItem.disabled = true;
+                selectItem.innerHTML = '<option value="" disabled selected>Elegí un ítem...</option>';
+                selectTipo.value = "";
+                selectNivel.value = "";
                 cargarMisHabilidades();
              })
             .catch(error => {
@@ -280,73 +311,52 @@ if (formHabilidad) {
     });
 }
 
-//Render de la lista de haiblidades con los botones
-//...................................................
+// Render de la lista de habilidades
 function cargarMisHabilidades() {
     if (!listaHabilidades) return;
 
     listaHabilidades.innerHTML = "<p>Cargando habilidades...</p>";
+    if (contenedorAccionesHabilidades) contenedorAccionesHabilidades.hidden = true;
 
     getMisHabilidades()
         .then(habilidades => {
             actualizarEstadoConexion(true);
             listaHabilidades.innerHTML = "";
+            misHabilidadesOriginales = habilidades || [];
 
-            if (habilidades.length === 0) {
+            if (misHabilidadesOriginales.length === 0) {
                 listaHabilidades.innerHTML = "<p>Todavía no agregaste ninguna habilidad.</p>";
+                if (contenedorAccionesHabilidades) contenedorAccionesHabilidades.hidden = true;
                 return;
             }
 
-            // Recorremos cada habilidad que devolvió el backend
-            habilidades.forEach(hab => {
-                // Creamos el contenedor del renglón
+            if (contenedorAccionesHabilidades) contenedorAccionesHabilidades.hidden = false;
+
+            misHabilidadesOriginales.forEach(hab => {
                 const divFila = document.createElement("div");
                 divFila.className = "dato__fila";
                 divFila.style.marginBottom = "15px";
 
-            
                 const spanNombre = document.createElement("span");
                 spanNombre.className = "dato__valor";
                 spanNombre.textContent = `${hab.item_nombre} (${hab.tipo})`;
 
-                
                 const selectNivelEdit = document.createElement("select");
+                selectNivelEdit.className = "select-nivel-habilidad";
+                selectNivelEdit.dataset.tipo = hab.tipo;
+                selectNivelEdit.dataset.id = hab.id_item_catalogo;
                 selectNivelEdit.innerHTML = `
                     <option value="basico" ${hab.nivel === 'basico' ? 'selected' : ''}>Básico</option>
                     <option value="intermedio" ${hab.nivel === 'intermedio' ? 'selected' : ''}>Intermedio</option>
                     <option value="avanzado" ${hab.nivel === 'avanzado' ? 'selected' : ''}>Avanzado</option>
                 `;
 
-                //Botón para actualizar el nivel (llama al PUT)
-                const btnNivel = document.createElement("button");
-                btnNivel.className = "btn btn--secundario";
-                btnNivel.textContent = "Cambiar nivel";
-                btnNivel.addEventListener("click", () => {
-                    const nuevoNivel = selectNivelEdit.value;
-
-                    // Le mandamos el objeto que espera el validador del backend
-                    const datosActualizacion = {
-                        tipo: hab.tipo,
-                        id_item_catalogo: hab.id_item_catalogo,
-                        nivel: nuevoNivel
-                    };
-
-                    putHabilidad(datosActualizacion)
-                        .then(() => {
-                            actualizarEstadoConexion(true); 
-                            console.log("Nivel actualizado con éxito");
-                            cargarMisHabilidades(); //Recargamos par actualizar
-                        })
-                        .catch(error => {
-                            actualizarEstadoConexion(error.status !== undefined);
-                            alert("Error al actualizar: " + error.message);
-                        });                });
-
-                //botón para eliminar (llama al DELETE)
                 const btnEliminar = document.createElement("button");
                 btnEliminar.className = "btn-icono"; 
                 btnEliminar.textContent = "Eliminar";
                 btnEliminar.style.marginLeft = "10px";
+                btnEliminar.setAttribute("aria-label", "Borrar habilidad");
+                btnEliminar.setAttribute("type", "button");
 
                 btnEliminar.innerHTML = `
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -355,6 +365,7 @@ function cargarMisHabilidades() {
                 `;
 
                 btnEliminar.addEventListener("click", () => {
+                    limpiarMensajesHabilidades();
                     if (confirm("¿Seguro que querés borrar esta habilidad?")) {
                         deleteHabilidad(hab.tipo, hab.id_item_catalogo)
                             .then(() => {
@@ -363,14 +374,13 @@ function cargarMisHabilidades() {
                             })
                             .catch(error => {
                                 actualizarEstadoConexion(error.status !== undefined);
-                                alert("Error al eliminar: " + error.message);
+                                if (errorHabilidadesGeneral) errorHabilidadesGeneral.textContent = "Error al eliminar: " + error.message;
                             });
                     }
                 });
 
                 divFila.appendChild(spanNombre);
                 divFila.appendChild(selectNivelEdit);
-                divFila.appendChild(btnNivel);
                 divFila.appendChild(btnEliminar);
                 
                 listaHabilidades.appendChild(divFila);
@@ -378,14 +388,71 @@ function cargarMisHabilidades() {
         })
         .catch(error => {
             actualizarEstadoConexion(error.status !== undefined);
-            listaHabilidades.innerHTML = `<p class="form__error">Error al traer tus datos: ${error.message}</p>`;
+            const mensaje = document.createElement("p");
+            mensaje.className = "form__error";
+            mensaje.textContent = `Error al traer tus datos: ${error.message}`;
+            listaHabilidades.replaceChildren(mensaje);
         });
 }
 
-cargarMisHabilidades();
+// Botón general: Guarda todas las habilidades cuyos niveles hayan cambiado
+if (btnGuardarHabilidades) {
+    btnGuardarHabilidades.addEventListener("click", () => {
+        limpiarMensajesHabilidades();
 
-// gestión de proyectos
+        const selects = document.querySelectorAll(".select-nivel-habilidad");
+        const promesasActualizacion = [];
 
+        selects.forEach(select => {
+            const tipo = select.dataset.tipo;
+            const idItem = Number(select.dataset.id);
+            const nivelNuevo = select.value;
+
+            const original = misHabilidadesOriginales.find(
+                h => h.tipo === tipo && Number(h.id_item_catalogo) === idItem
+            );
+
+            if (original && original.nivel !== nivelNuevo) {
+                promesasActualizacion.push(
+                    putHabilidad({
+                        tipo: tipo,
+                        id_item_catalogo: idItem,
+                        nivel: nivelNuevo
+                    })
+                );
+            }
+        });
+
+        if (promesasActualizacion.length === 0) {
+            if (exitoHabilidades) {
+                exitoHabilidades.textContent = "No hay cambios pendientes para guardar.";
+            }
+            return;
+        }
+
+        btnGuardarHabilidades.disabled = true;
+
+        Promise.all(promesasActualizacion)
+            .then(() => {
+                actualizarEstadoConexion(true);
+                if (exitoHabilidades) {
+                    exitoHabilidades.textContent = "¡Habilidades actualizadas con éxito!";
+                }
+                cargarMisHabilidades();
+            })
+            .catch(error => {
+                actualizarEstadoConexion(error.status !== undefined);
+                if (errorHabilidadesGeneral) {
+                    errorHabilidadesGeneral.textContent = "Error al actualizar habilidades: " + error.message;
+                }
+            })
+            .finally(() => {
+                btnGuardarHabilidades.disabled = false;
+            });
+    });
+}
+
+// ============================== GESTIÓN DE PROYECTOS ==============================
 const listaProyectos = document.getElementById("lista-proyectos");
 const formProyecto = document.getElementById("form-proyecto");
 const selectLenguajes = document.getElementById("proyecto-lenguajes");
@@ -408,6 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
             actualizarEstadoConexion(error.status !== undefined);
             console.error("Error al cargar lenguajes:", error);
         });
+
     getTecnologias()
         .then(tecnologias => {
             actualizarEstadoConexion(true); 
@@ -420,7 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
             actualizarEstadoConexion(error.status !== undefined);
             console.error("Error al cargar tecnologías:", error);
         });
-    });
+});
 
 // Función para insertar filas de links
 function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
@@ -439,7 +507,6 @@ function agregarFilaLink(tipoSeleccionado = 'repositorio', urlIngresada = '') {
     `;
     contenedorLinks.insertAdjacentHTML('beforeend', html);
 
-    // los valores que vienen del usuario se cargan con .value, no dentro del HTML
     const fila = contenedorLinks.lastElementChild;
     fila.querySelector(".link-tipo").value = tipoSeleccionado;
     fila.querySelector(".link-url").value = urlIngresada;
@@ -449,7 +516,7 @@ btnAgregarLink.addEventListener("click", () => {
     agregarFilaLink();
 });
 
-// Delegación de eventos para eliminar fila de links, por lo menos hay que tener 1
+// Delegación de eventos para eliminar fila de links
 contenedorLinks.addEventListener("click", (e) => {
     if (e.target.classList.contains("btn-eliminar-link")) {
         if (document.querySelectorAll(".fila-link").length > 1) {
@@ -463,7 +530,7 @@ document.getElementById("btn-nuevo-proyecto").addEventListener("click", () => {
     formProyecto.reset();
     document.getElementById("proyecto-id").value = "";
     contenedorLinks.innerHTML = ""; 
-    agregarFilaLink(); // inicializamos con 1 fila vacía por defecto
+    agregarFilaLink();
     formProyecto.hidden = false;
 });
 
@@ -476,7 +543,6 @@ formProyecto.addEventListener("submit", (e) => {
     e.preventDefault();
     errorProyecto.textContent = "";
 
-    // Obtener los valores seleccionados de los select múltiple
     const lenguajesIds = Array.from(selectLenguajes.selectedOptions).map(op => Number(op.value));
     const tecnologiasIds = Array.from(selectTecnologias.selectedOptions).map(op => Number(op.value));
 
@@ -485,7 +551,6 @@ formProyecto.addEventListener("submit", (e) => {
         return;
     }
 
-    // Recolectar datos de las filas dinámicas de links
     const links = Array.from(document.querySelectorAll(".fila-link"))
         .map(fila => ({
             tipo: fila.querySelector(".link-tipo").value,
@@ -493,19 +558,15 @@ formProyecto.addEventListener("submit", (e) => {
         }))
         .filter(link => link.url !== "");
 
-    // Construcción del JSON a enviar
-    // se toman valores de fechas
     const etapaActual = document.getElementById("proyecto-etapa").value;
     const inputLimite = document.getElementById("proyecto-fecha-limite").value;
     const proyectoId = document.getElementById("proyecto-id").value;
 
     const fechaLimite = (inputLimite === "") ? null : inputLimite;
 
-    //tomamos fecha de hoy con el nuevo método
     const hoy = new Date();
     const hoyLocal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 
-    //toma la fecha de creación, o la de hoy si es nuevo
     let fechaCreacion = hoyLocal;
     if (proyectoId) {
         const proy = misProyectosActuales.find(p => p.id === Number(proyectoId));
@@ -517,7 +578,6 @@ formProyecto.addEventListener("submit", (e) => {
 
     const fechaFin = (etapaActual === "finalizado") ? hoyLocal : null;
 
-    // validador de fechas
     if (fechaLimite && fechaLimite < fechaCreacion) {
         errorProyecto.textContent = "La fecha límite no puede ser anterior a la fecha de creación.";
         return;
@@ -528,7 +588,6 @@ formProyecto.addEventListener("submit", (e) => {
         return;
     }
 
-    // Construcción del JSON de proyecto a cargar
     const datosProyecto = {
         nombre: document.getElementById("proyecto-nombre").value.trim(),
         descripcion: document.getElementById("proyecto-descripcion").value.trim(),
@@ -541,7 +600,6 @@ formProyecto.addEventListener("submit", (e) => {
         links: links
     };
     
-    // Decidir dinámicamente si llamamos al método PUT o POST de api.js
     const peticion = proyectoId ? putProyecto(proyectoId, datosProyecto) : postProyecto(datosProyecto);
 
     peticion
@@ -549,7 +607,6 @@ formProyecto.addEventListener("submit", (e) => {
             actualizarEstadoConexion(true);
             formProyecto.reset();
             formProyecto.hidden = true;
-            alert("Proyecto guardado exitosamente");
             cargarMisProyectos();
         })
         .catch(error => {
@@ -562,7 +619,6 @@ formProyecto.addEventListener("submit", (e) => {
         });
 });
 
-// variable para los datos sin consultar la api
 let misProyectosActuales = []; 
 
 function cargarMisProyectos() {
@@ -579,10 +635,8 @@ function cargarMisProyectos() {
                 return;
             }
 
-            // limpieza del inner anterior
             listaProyectos.innerHTML = "";
 
-            // formateador con UTC
             const formatear = (fecha) => fecha ? new Date(fecha).toLocaleDateString('es-AR', {timeZone: 'UTC'}) : null;
 
             const nombresEtapas = {
@@ -596,12 +650,10 @@ function cargarMisProyectos() {
             };
 
             misProyectosActuales.forEach(proy => {
-                // fila del proyecto
                 const fila = document.createElement("div");
                 fila.className = "dato__fila";
                 fila.style.cssText = "margin-bottom: 15px; flex-wrap: wrap;";
 
-                // columna izquierda: nombre, etapa y fechas
                 const info = document.createElement("div");
                 info.style.flexGrow = "1";
 
@@ -618,7 +670,6 @@ function cargarMisProyectos() {
 
                 valor.append(nombre, etapa);
 
-                // fecha de actualización agregada
                 let textoFechas = `Creado: ${formatear(proy.fecha_creacion)}`;
                 if (proy.fecha_actualizacion) textoFechas += ` | Actualizado: ${formatear(proy.fecha_actualizacion)}`;
                 if (proy.fecha_limite) textoFechas += ` | Entrega: ${formatear(proy.fecha_limite)}`;
@@ -630,7 +681,6 @@ function cargarMisProyectos() {
 
                 info.append(valor, fechas);
 
-                // columna derecha: botones
                 const acciones = document.createElement("div");
 
                 const btnEditar = document.createElement("button");
@@ -644,7 +694,6 @@ function cargarMisProyectos() {
                 btnBorrar.className = "btn-icono";
                 btnBorrar.style.marginLeft = "10px";
                 btnBorrar.setAttribute("aria-label", "Borrar proyecto");
-                // el ícono es fijo (no viene del usuario), por eso acá sí se puede usar innerHTML
                 btnBorrar.innerHTML = `
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                         <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
@@ -675,8 +724,9 @@ function borrarProyecto(id) {
             })
             .catch(error => {
                 actualizarEstadoConexion(error.status !== undefined);
-                alert("Error al eliminar: " + error.message);
-            });
+                const errProy = document.getElementById("error-proyecto");
+                if (errProy) errProy.textContent = "Error al eliminar proyecto: " + error.message;
+            });     
     }
 }
 
@@ -694,15 +744,14 @@ function editarProyecto(id) {
     document.getElementById("proyecto-nombre").value = proy.nombre;
     document.getElementById("proyecto-descripcion").value = proy.descripcion;
     document.getElementById("proyecto-etapa").value = proy.etapa;
-    //si tiene una fecha de entrega, toma esa fecha y la formatea, tomando solamente año, mes y día para evitar conflictos con el back ya que solo 
-    // usamos esos datos y no la hora
+    
     if (proy.fecha_limite) {
-            const d = new Date(proy.fecha_limite);
-            const fechaFormateada = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-            document.getElementById("proyecto-fecha-limite").value = fechaFormateada;
-        } else {
-            document.getElementById("proyecto-fecha-limite").value = "";
-        }
+        const d = new Date(proy.fecha_limite);
+        const fechaFormateada = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        document.getElementById("proyecto-fecha-limite").value = fechaFormateada;
+    } else {
+        document.getElementById("proyecto-fecha-limite").value = "";
+    }
     marcarOpcionesSeleccionadas(selectLenguajes, proy.lenguajes || []);
     marcarOpcionesSeleccionadas(selectTecnologias, proy.tecnologias || []);
 
@@ -716,9 +765,6 @@ function editarProyecto(id) {
     formProyecto.hidden = false;
     formProyecto.scrollIntoView({ behavior: "smooth" });
 }
-
-cargarMisProyectos();
-
 
 // ====================================== ELIMINAR CUENTA =========================================
 const btnEliminarCuenta = document.getElementById("btn-eliminar-cuenta");
@@ -750,3 +796,7 @@ if (btnEliminarCuenta) {
             });
     });
 }
+
+// Ejecución directa de carga al abrir el panel
+cargarMisHabilidades();
+cargarMisProyectos();

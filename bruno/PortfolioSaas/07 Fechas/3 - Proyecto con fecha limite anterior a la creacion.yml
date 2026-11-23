@@ -1,0 +1,37 @@
+info:
+  name: 3 - Proyecto con fecha limite anterior a la creacion
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/proyectos"
+  body:
+    type: json
+    data: |2-
+        {
+          "descripcion": "Tienda  de software",
+          "etapa": "produccion",
+          "fecha_creacion": "2026-03-05",
+          "fecha_fin": "2026-10-02",
+          "fecha_limite": "2026-03-04",
+          "nombre": "Test fechas",
+          "lenguajes_ids": [1],
+          "tecnologias_ids":[3]
+        }
+  auth:
+    type: bearer
+    token: "{{token_ana}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
